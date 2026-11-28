@@ -11,7 +11,7 @@ import {
 import { Video } from "../models/video.model.js";
 import mongoose from "mongoose";
 import { User } from "../models/user.model.js";
-import {Subscription} from "../models/subscription.model.js"
+import { Subscription } from "../models/subscription.model.js";
 
 const uploadVideo = asyncHandler(async (req, res) => {
   const { title, description = "" } = req.body;
@@ -116,10 +116,10 @@ const uploadVideoDraft = asyncHandler(async (req, res) => {
   } catch (error) {
     await session.abortTransaction();
 
-    if (videoFile?.secure_url){
+    if (videoFile?.secure_url) {
       await deleteVideoOnCloudinary(videoFile.secure_url);
     }
-      
+
     throw new ApiError(error.message, 500);
   } finally {
     await session.endSession();
@@ -136,9 +136,10 @@ const deleteVideo = asyncHandler(async (req, res) => {
   try {
     session.startTransaction();
 
-    const deletedVideo = await Video.findOneAndDelete(
-      { _id: id, owner: req.user._id }
-    ).session(session);
+    const deletedVideo = await Video.findOneAndDelete({
+      _id: id,
+      owner: req.user._id,
+    }).session(session);
     if (!deletedVideo) {
       throw new ApiError("Video not found", 404);
     }
@@ -151,7 +152,8 @@ const deleteVideo = asyncHandler(async (req, res) => {
     await session.commitTransaction();
 
     await deleteVideoOnCloudinary(deletedVideo.videoFile);
-    if (deletedVideo?.thumbnail) await deleteOnCloudinary(deletedVideo.thumbnail);
+    if (deletedVideo?.thumbnail)
+      await deleteOnCloudinary(deletedVideo.thumbnail);
     return res
       .status(200)
       .json(new ApiResponse("Video delete successfully", {}, 204));
@@ -172,62 +174,61 @@ const getVideo = asyncHandler(async (req, res) => {
 
   const video = await Video.aggregate([
     {
-      $match : {
-        _id : new mongoose.Types.ObjectId(id)
-      }
+      $match: {
+        _id: new mongoose.Types.ObjectId(id),
+      },
     },
     {
-        $lookup : {
-          from : "users",
-          localField : "owner",
-          foreignField : "_id",
-          as : "videoOwnerInfo",
-          pipeline : [
-            {
-              $project : {
-                avatar : 1,
-                username : 1,
-                subscribers : 1
-              }
-            }
-          ]
-        }
+      $lookup: {
+        from: "users",
+        localField: "owner",
+        foreignField: "_id",
+        as: "videoOwnerInfo",
+        pipeline: [
+          {
+            $project: {
+              avatar: 1,
+              username: 1,
+              subscribers: 1,
+            },
+          },
+        ],
+      },
     },
     {
-      $addFields : {
-        info : {$first : "$videoOwnerInfo"}
-      }
+      $addFields: {
+        info: { $first: "$videoOwnerInfo" },
+      },
     },
     {
-      $set : {
-        owner : {
-          avatar : "$info.avatar",
-          username : "$info.username",
-          subscribers : "$info.subscribers",
-          _id : "$info._id"
-        }
-      }
+      $set: {
+        owner: {
+          avatar: "$info.avatar",
+          username: "$info.username",
+          subscribers: "$info.subscribers",
+          _id: "$info._id",
+        },
+      },
     },
     {
-      $project : {
-        info : 0,
-        videoOwnerInfo : 0
-      }
-    }
+      $project: {
+        info: 0,
+        videoOwnerInfo: 0,
+      },
+    },
   ]);
-  
+
   if (!video.length) {
     throw new ApiError("Video not found", 404);
   }
   const isSubscribed = await Subscription.findOne({
     subscriber: userId,
-    channel: video[0]?.owner?._id
+    channel: video[0]?.owner?._id,
   });
-  if(isSubscribed){
-    video[0].channelSubscribed = true
-  }
-  else {
-    video[0].channelSubscribed = false
+  if (isSubscribed) {
+    video[0].channelSubscribed = true;
+  } else {
+    video[0].channelSubscribed = false;
   }
 
   return res
@@ -243,21 +244,23 @@ const getVideos = asyncHandler(async (req, res) => {
 
   let myAggregation = Video.aggregate([
     {
-      $match: {},
+      $match: {
+        title: { $exists: true, $ne: "" },
+      },
     },
     {
-      $lookup : {
-        from : "users",
-        localField : "owner",
-        foreignField : "_id",
-        as : "videoOwner"
-      }
+      $lookup: {
+        from: "users",
+        localField: "owner",
+        foreignField: "_id",
+        as: "videoOwner",
+      },
     },
     {
-      $set : {
-        username : "$videoOwner.username",
-        avatar : "$videoOwner.avatar"
-      }
+      $set: {
+        username: "$videoOwner.username",
+        avatar: "$videoOwner.avatar",
+      },
     },
     {
       $sort: {
@@ -319,57 +322,54 @@ const userTopVideos = asyncHandler(async (req, res) => {
     .status(200)
     .json(new ApiResponse("Top videos fetched successfully", topVideos, 200));
 });
-const getCurrentUserVideos = asyncHandler(async(req,res)=>{
-  const userId = req.user?._id
+const getCurrentUserVideos = asyncHandler(async (req, res) => {
+  const userId = req.user?._id;
 
-  if(!mongoose.isValidObjectId(userId)){
-    throw new ApiError("Invalid User Id",400)
+  if (!mongoose.isValidObjectId(userId)) {
+    throw new ApiError("Invalid User Id", 400);
   }
-  const videos = await Video.aggregate(
-    [
-      {
-        $match : {
-          owner : userId
-        }
+  const videos = await Video.aggregate([
+    {
+      $match: {
+        owner: userId,
       },
-      {
-        $lookup : {
-          from : "users",
-          localField : "owner",
-          foreignField : "_id",
-          as : "userField"
-        }
+    },
+    {
+      $lookup: {
+        from: "users",
+        localField: "owner",
+        foreignField: "_id",
+        as: "userField",
       },
-      {
-        $addFields : {
-          userInfo : { $first : "$userField" }
-        },
+    },
+    {
+      $addFields: {
+        userInfo: { $first: "$userField" },
       },
-      {
-        $set : {
-          avatar : "$userInfo.avatar",
-          channel : "$userInfo.username"
-        },
+    },
+    {
+      $set: {
+        avatar: "$userInfo.avatar",
+        channel: "$userInfo.username",
       },
-      {
-        $project : {
-          userField : 0,
-          userInfo : 0
-        },
+    },
+    {
+      $project: {
+        userField: 0,
+        userInfo: 0,
       },
-      {
-        $sort : {
-          createdAt : -1
-        }
-      }
-    ]
-  )
+    },
+    {
+      $sort: {
+        createdAt: -1,
+      },
+    },
+  ]);
 
-  return res.status(200)
-  .json(
-    new ApiResponse("Videos Fetched Successfully!",videos,200)
-  )
-})
+  return res
+    .status(200)
+    .json(new ApiResponse("Videos Fetched Successfully!", videos, 200));
+});
 
 export {
   uploadVideo,
@@ -378,5 +378,5 @@ export {
   getVideos,
   userTopVideos,
   uploadVideoDraft,
-  getCurrentUserVideos
+  getCurrentUserVideos,
 };
