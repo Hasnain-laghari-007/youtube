@@ -143,11 +143,14 @@ const deleteVideo = asyncHandler(async (req, res) => {
     if (!deletedVideo) {
       throw new ApiError("Video not found", 404);
     }
-    await User.findByIdAndUpdate(req.user?._id, {
-      $inc: {
-        videosCount: -1,
-      },
-    }).session(session);
+    
+    if (deletedVideo?.title && deletedVideo?.thumbnail) {
+      await User.findByIdAndUpdate(req.user?._id, {
+        $inc: {
+          videosCount: -1,
+        },
+      }).session(session);
+    }
 
     await session.commitTransaction();
 
