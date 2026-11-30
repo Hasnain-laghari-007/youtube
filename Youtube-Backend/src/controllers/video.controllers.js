@@ -45,6 +45,7 @@ const uploadVideo = asyncHandler(async (req, res) => {
           title,
           description,
           thumbnail: thumbnailFile?.secure_url,
+          isDraft : false
         },
       },
       { new: true },
@@ -101,6 +102,7 @@ const uploadVideoDraft = asyncHandler(async (req, res) => {
           videoFile: videoFile.secure_url,
           duration: videoFile.duration,
           owner: req.user?._id,
+          isDraft : true
         },
       ],
       { session },
