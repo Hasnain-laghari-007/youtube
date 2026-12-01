@@ -28,12 +28,15 @@ const SignUp = () => {
                 api.post("/users/register-user", formData),
                 {
                     loading: "Registering...",
-                    success: res => "Successfully Registered!",
-                    error: (err) => err.response?.data?.message || "Registration failed",
+                    success: "Successfully Registered!",
+                    error: (err) =>
+                        err.response?.data?.message || err.message || "Registration failed",
                 }
             );
             navigate("/login");
-        } catch (error) { }
+        } catch (error) {
+            console.error(error); // toast already show the error
+        }
     }
 
     return (
@@ -137,7 +140,7 @@ const SignUp = () => {
                     <button disabled={isSubmitting} type="submit" className="w-full py-3 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 text-white font-medium transition-colors duration-200 flex items-center justify-center gap-2 cursor-pointer">
                         {isSubmitting ? <span className="flex items-center gap-2">Registering... <span className="animate-spin text-xs">⟳</span></span> : "Register"}
                     </button>
-                    
+
                 </form>
 
             </div>
