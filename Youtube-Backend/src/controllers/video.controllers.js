@@ -146,7 +146,7 @@ const deleteVideo = asyncHandler(async (req, res) => {
       throw new ApiError("Video not found", 404);
     }
     
-    if (deletedVideo?.title && deletedVideo?.thumbnail) {
+    if (!deletedVideo?.isDraft) {
       await User.findByIdAndUpdate(req.user?._id, {
         $inc: {
           videosCount: -1,
