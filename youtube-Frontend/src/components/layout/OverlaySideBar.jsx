@@ -49,7 +49,7 @@ const OverlaySideBar = () => {
     ]
 
     return (
-        <div className={`fixed top-0 left-0  w-full h-screen ${isOpen ? "opacity-100 z-10" : "opacity-0 -z-10"} transition-all bg-[#00000095]`}
+        <div className={`fixed top-0 left-0  w-full h-screen ${isOpen ? "opacity-100 z-201" : "opacity-0 -z-10"} transition-all bg-[#00000095]`}
 
             onClick={(e) => {
                 if (e.target === e.currentTarget) setIsOpen(false)

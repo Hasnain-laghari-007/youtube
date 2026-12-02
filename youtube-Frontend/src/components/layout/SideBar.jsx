@@ -13,7 +13,7 @@ const itemClass =
 
 const SideBar = () => {
   return (
-    <ul className="sideBar h-full inline-block pl-1 pr-5 pt-4">
+    <ul className="sideBar h-full hidden sm:inline-block pl-1 pr-5 pt-4">
       {sideBarItems.map((item) => (
         <li key={item.id}>
           {item.path ? (
