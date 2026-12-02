@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form"
-import { Plus, Trash, TvMinimal } from "lucide-react"
+import { Check, Plus, Trash, TvMinimal, UploadCloud, X } from "lucide-react"
 import { api } from "../api/axios.js"
 import React, { useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
@@ -15,8 +15,8 @@ const VideoUpload = () => {
   const [video, setVideo] = useState(null)
   const { register, handleSubmit, formState: { errors, isSubmitting }, } = useForm()
   const customInputRef = useRef(null)
-  const thumbnailInput = useRef(null)
   const [thumbnail, setThumbnail] = useState(null)
+  const videoUrlRef = useRef(null)
   const controllerRef = useRef(null)
   const [progress, setProgress] = useState(0)
   const [uploadStatus, setUploadStatus] = useState("idle")
@@ -106,8 +106,13 @@ const VideoUpload = () => {
   }
   function handleVideoChange(e) {
     const video = e.target.files[0]
-    if (video) URL.revokeObjectURL(video)
-    setVideo(video && video.type.startsWith("video/") ? URL.createObjectURL(video) : null)
+    if (video && video.type.startsWith("video/")) {
+      if (videoUrlRef.current) URL.revokeObjectURL(videoUrlRef.current)
+      videoUrlRef.current = URL.createObjectURL(video)
+      setVideo(videoUrlRef.current)
+      return
+    }
+    setVideo(null)
   }
   async function deleteVideo(e) {
     if(video) URL.revokeObjectURL(video) 
@@ -123,136 +128,199 @@ const VideoUpload = () => {
 
 
   return (
-    <div className='w-full'>
+    <main className="videoForm h-full w-full overflow-y-auto bg-[#0F0F0F] text-[#F1F1F1]">
+      <form
+        className="mx-auto flex w-full max-w-[1180px] flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+        onSubmit={handleSubmit(Submit, onErrors)}
+      >
+        <header className="mb-6 flex items-end justify-between border-b border-[#303030] pb-5">
+          <div>
+            <p className="mb-1 text-sm text-[#AAAAAA]">Creator studio</p>
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Add video</h1>
+          </div>
+          <span className={`hidden items-center gap-2 rounded-full px-3 py-1.5 text-sm sm:flex ${
+            uploadStatus === "success" ? "bg-[#26352D] text-[#91D7A8]" : "bg-[#282828] text-[#AAAAAA]"
+          }`}>
+            {uploadStatus === "success" ? <Check size={16} /> : <span className="h-2 w-2 rounded-full bg-[#AAAAAA]" />}
+            {uploadStatus === "success" ? "Video ready" : "Not uploaded"}
+          </span>
+        </header>
 
-      <form className="videoForm mx-auto w-[95%] max-w-160 border  rounded-xl p-5 flex flex-col gap-y-4" onSubmit={handleSubmit(Submit, onErrors)}>
-
-        {/* Upper Video field Div */}
-        <div className="videoField flex items-center justify-center w-full h-30 border border-dashed border-gray-400 rounded-[10px] relative transparent">
-
-          {/* File upload input */}
-          <input
-            {...videoRest}
-            ref={(element) => {
-              registerRef(element);
-              customInputRef.current = element
-            }
-            }
-            onChange={(e) => {
-              videoOnChange(e)
-              handleChange(e)
-              handleVideoChange(e)
-            }}
-            className="w-full h-full outline-0 hidden" type="file" id="videofield" />
-
-          {/* Upload Button */}
-          {
-            uploadStatus === "uploading" ?
-              <div className="w-10 h-10  border-2 border-blue-500 border-b-transparent border-t-transparent rounded-[50%] animate-spin"></div>
-              :
-              <button type="button"
-                onClick={clickInput} className="flex items-center gap-x-2 py-3 px-7 border border-gray-400 hover:bg-gray-900 duration-150  rounded-[5px] cursor-pointer">
-                <Plus className="w-[clamp(0.98rem,3vw,1.25rem)] h-[clamp(0.98rem,3vw,1.25rem)]" color="#00a8ff" />
-                <span className="font-medium text-[#00a8ff]">Upload</span>
-              </button>
-          }
-
-
-          {/* Progress Div */}
-          {uploadStatus !== "idle" && (
-            <div className="progressDiv flex flex-col absolute -bottom-9 left-0 w-full">
-
-              {/* Progress Bar */}
-              <p className="text-[14px] font-medium text-blue-400" >
-                {uploadStatus === 'success' ? "Uploaded!" : `${progress}%`}
-              </p>
-              <progress
-                value={progress}
-                max={100}
-                className="w-full h-1.5 rounded-full overflow-hidden appearance-none [&::-webkit-progress-bar]:bg-gray-100 [&::-webkit-progress-value]:bg-gray-500 [&::-moz-progress-bar]:bg-gray-500"
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,.55fr)]">
+          <section className="min-w-0">
+            <div
+              className={`videoField relative flex min-h-72 items-center justify-center overflow-hidden rounded-2xl border transition-colors sm:min-h-[360px] ${
+                uploadStatus === "success"
+                  ? "border-[#3A3A3A] bg-[#181818]"
+                  : "border-dashed border-[#555] bg-[linear-gradient(135deg,#181818_0%,#111_100%)]"
+              }`}
+            >
+              <input
+                {...videoRest}
+                ref={(element) => {
+                  registerRef(element)
+                  customInputRef.current = element
+                }}
+                onChange={(e) => {
+                  videoOnChange(e)
+                  handleChange(e)
+                  handleVideoChange(e)
+                }}
+                className="hidden"
+                type="file"
+                id="videofield"
+                accept="video/*"
               />
 
+              {uploadStatus === "idle" && (
+                <div className="flex max-w-sm flex-col items-center px-6 text-center">
+                  <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#FF0033] text-white shadow-[0_12px_40px_rgba(255,0,51,.18)]">
+                    <UploadCloud size={30} strokeWidth={1.8} />
+                  </div>
+                  <h2 className="text-xl font-semibold">Choose a video</h2>
+                  <p className="mt-2 text-sm leading-6 text-[#AAAAAA]">Drag and drop is not required. Select a file from your device.</p>
+                  <button
+                    type="button"
+                    onClick={clickInput}
+                    className="mt-5 flex cursor-pointer items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#0F0F0F] transition-colors hover:bg-[#DDDDDD] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#3EA6FF]"
+                  >
+                    <Plus size={18} />
+                    Select video
+                  </button>
+                </div>
+              )}
+
+              {uploadStatus === "uploading" && (
+                <div className="flex w-full max-w-sm flex-col items-center px-6 text-center">
+                  <div className="mb-5 h-14 w-14 animate-spin rounded-full border-2 border-[#FF0033] border-t-transparent" />
+                  <p className="text-lg font-semibold">Uploading video</p>
+                  <p className="mt-1 text-sm text-[#AAAAAA]">{progress}% complete</p>
+                  <progress
+                    value={progress}
+                    max={100}
+                    className="mt-5 h-1.5 w-full overflow-hidden rounded-full appearance-none [&::-webkit-progress-bar]:bg-[#303030] [&::-webkit-progress-value]:bg-[#FF0033] [&::-moz-progress-bar]:bg-[#FF0033]"
+                  />
+                </div>
+              )}
+
+              {uploadedVideo && uploadStatus === "success" && (
+                <div className="flex h-full min-h-72 w-full flex-col items-center justify-center px-6 text-center sm:min-h-[360px]">
+                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#26352D] text-[#91D7A8]">
+                    <Check size={28} />
+                  </div>
+                  <h2 className="text-xl font-semibold">Video uploaded</h2>
+                  <p className="mt-2 max-w-sm break-all text-sm text-[#AAAAAA]">{uploadedVideo.originalName || "Your video is ready for details"}</p>
+                  <div className="mt-5 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setVideoPreview(true)}
+                      className="flex cursor-pointer items-center gap-2 rounded-full border border-[#454545] px-4 py-2 text-sm font-medium hover:bg-[#303030]"
+                    >
+                      <TvMinimal size={17} />
+                      Preview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={deleteVideo}
+                      aria-label="Remove uploaded video"
+                      className="flex cursor-pointer items-center justify-center rounded-full border border-[#454545] px-3 text-[#FF8A9A] hover:bg-[#303030]"
+                    >
+                      <Trash size={17} />
+                    </button>
+                  </div>
+                </div>
+              )}
+              <VideoPreview videoSrc={video} videoPreview={videoPreview} setVideoPreview={setVideoPreview} />
             </div>
-          )}
-          {
-            uploadedVideo && <div className="absolute -bottom-8 right-0 flex gap-x-5">
-              <button className="cursor-pointer hover:scale-110" type="button" onClick={() => setVideoPreview(true)}><TvMinimal /></button>
-              <button className="cursor-pointer hover:scale-110" type="button" onClick={deleteVideo}><Trash color="red" /></button>
+          </section>
+
+          <aside className="rounded-2xl border border-[#303030] bg-[#181818] p-5 sm:p-6">
+            <div className="mb-5">
+              <h2 className="text-lg font-semibold">Video details</h2>
+              <p className="mt-1 text-sm text-[#AAAAAA]">Add the information viewers see.</p>
             </div>
-          }
-          <VideoPreview videoSrc={video} videoPreview={videoPreview} setVideoPreview={setVideoPreview} />
-        </div> {/*Video Field Div end*/}
 
+            <div className="flex flex-col gap-5">
+              <label className="flex flex-col gap-2 text-sm font-medium" htmlFor="title">
+                Title
+                <input
+                  {...register("title", {
+                    required: "Title is required!",
+                    maxLength: { value: 300, message: "Title must be less than 300 characters" }
+                  })}
+                  className="h-12 w-full rounded-lg border border-[#454545] bg-[#0F0F0F] px-3 text-base font-normal outline-none transition-colors focus:border-[#3EA6FF]"
+                  type="text"
+                  id="title"
+                  placeholder="Add a clear title"
+                />
+                {errors.title && <span className="font-normal text-[#FF8A9A]">{errors.title.message}</span>}
+              </label>
 
-        {/* Title */}
-        <div className="w-full h-13 border rounded-sm mt-10 focus-within:border-blue-500 duration-150">
-          <input
-            {...register("title", {
-              required: "Title is required!",
-              maxLength: {
-                value: 300,
-                message: "Title must be less then 300 characters"
-              }
-            })}
-            className="w-full h-full outline-0 pl-4 "
-            type="text" name="title" id="title" placeholder="Video Title" />
+              <label className="flex flex-col gap-2 text-sm font-medium" htmlFor="description">
+                Description
+                <textarea
+                  {...register("description")}
+                  className="min-h-32 w-full resize-none rounded-lg border border-[#454545] bg-[#0F0F0F] p-3 text-base font-normal leading-6 outline-none transition-colors focus:border-[#3EA6FF]"
+                  id="description"
+                  placeholder="Tell viewers what this video is about"
+                />
+              </label>
+
+              <div className="flex flex-col gap-2 text-sm font-medium">
+                Thumbnail
+                <label
+                  htmlFor="thumbnailInput"
+                  className="flex min-h-24 cursor-pointer items-center justify-center rounded-lg border border-dashed border-[#555] bg-[#0F0F0F] px-4 text-center text-sm font-normal text-[#AAAAAA] hover:border-[#777]"
+                >
+                  {thumbnail ? "Thumbnail selected — choose another" : "Choose JPG, PNG or WEBP"}
+                </label>
+                <input
+                  {...thumbRest}
+                  id="thumbnailInput"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => {
+                    thumbOnChange(e)
+                    handleThumbnailChange(e)
+                  }}
+                  className="hidden"
+                  type="file"
+                />
+                {thumbnail && (
+                  <button
+                    disabled={!thumbnail}
+                    onClick={() => setPreview(true)}
+                    type="button"
+                    className="mt-1 flex h-10 cursor-pointer items-center justify-center rounded-lg border border-[#454545] text-sm font-medium hover:bg-[#303030]"
+                  >
+                    Preview thumbnail
+                  </button>
+                )}
+              </div>
+            </div>
+          </aside>
         </div>
 
-        {/* Description Div */}
-        <div className="descriptionDiv w-full h-38 p-2 outline focus-within:outline-blue-500 rounded-xl duration-150">
-          <textarea
-            {...register("description")}
-            className="w-full h-full resize-none focus:outline-0" name="description" id="description" placeholder="Description..."></textarea>
-        </div>
-
-
-        {/*Thumbnail Field */}
-        <div className="w-full flex flex-wrap gap-y-3 gap-x-3 items-center">
-          <label className="font-medium" htmlFor="thumbnailInput">Thumnbail{" "} : {" "}
-            <input
-              {...thumbRest}
-              id="thumbnailInput"
-              accept="image/jpeg,image/png,image/webp"
-              onChange={(e) => {
-                thumbOnChange(e)          // react-hook-form ko value mile
-                handleThumbnailChange(e)  // preview ke liye
-              }}
-              className="border rounded-lg py-2 cursor-pointer max-[375px]:w-full"
-              type="file"
-            />
-          </label>
-          <button disabled={!thumbnail} onClick={() => setPreview(true)} type="button" className="preview border border-gray-500 rounded-[7px] bg-[#333333] font-medium py-2 px-7 hover:bg-gray-600 duration-150 cursor-pointer disabled:bg-[#1e1e1e] disabled:cursor-not-allowed">
-            Preview
-          </button>
-        </div>
-
-
-        <ThumbnailPreview imgSrc={thumbnail} preview={preview} setPreview={setPreview} />
-
-        {/* Thumbnail Field End*/}
-
-        {/*Lower div*/}
-
-        <div className="w-full flex items-center justify-between my-3">
-
-          <button onClick={() => controllerRef.current?.abort()} type="button" className="bg-red-500 hover:bg-red-600 duration-150 py-2 px-8 rounded-lg font-medium cursor-pointer"> {/* Cancel Button */}
+        <div className="mt-6 flex items-center justify-between border-t border-[#303030] pt-5">
+          <button
+            onClick={() => controllerRef.current?.abort()}
+            type="button"
+            className="flex cursor-pointer items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-[#CCCCCC] hover:bg-[#303030]"
+          >
+            <X size={17} />
             Cancel
           </button>
-
           <button
             type="submit"
-            disabled={uploadStatus !== 'success' || isSubmitting}
-            className="bg-green-500 hover:bg-green-600 active:bg-green-700 duration-150 py-2 px-8 rounded-lg font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={uploadStatus !== "success" || isSubmitting}
+            className="cursor-pointer rounded-full bg-[#FF0033] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#E0002D] disabled:cursor-not-allowed disabled:bg-[#303030] disabled:text-[#777]"
           >
-            {isSubmitting ? "Submitting..." : "Submit"}
+            {isSubmitting ? "Publishing..." : "Publish"}
           </button>
         </div>
 
-        {/*Lower div end*/}
-
+        <ThumbnailPreview imgSrc={thumbnail} preview={preview} setPreview={setPreview} />
       </form>
-
-    </div>
+    </main>
   )
 }
 
