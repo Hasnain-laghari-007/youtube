@@ -130,7 +130,7 @@ const VideoUpload = () => {
   return (
     <main className="videoForm h-full w-full overflow-y-auto bg-[#0F0F0F] text-[#F1F1F1]">
       <form
-        className="mx-auto flex w-full max-w-[1180px] flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+        className="mx-auto flex w-full max-w-295 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
         onSubmit={handleSubmit(Submit, onErrors)}
       >
         <header className="mb-6 flex items-end justify-between border-b border-[#303030] pb-5">
@@ -149,7 +149,7 @@ const VideoUpload = () => {
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,.55fr)]">
           <section className="min-w-0">
             <div
-              className={`videoField relative flex min-h-72 items-center justify-center overflow-hidden rounded-2xl border transition-colors sm:min-h-[360px] ${
+              className={`videoField relative flex min-h-72 items-center justify-center overflow-hidden rounded-2xl border transition-colors sm:min-h-90 ${
                 uploadStatus === "success"
                   ? "border-[#3A3A3A] bg-[#181818]"
                   : "border-dashed border-[#555] bg-[linear-gradient(135deg,#181818_0%,#111_100%)]"
@@ -204,7 +204,7 @@ const VideoUpload = () => {
               )}
 
               {uploadedVideo && uploadStatus === "success" && (
-                <div className="flex h-full min-h-72 w-full flex-col items-center justify-center px-6 text-center sm:min-h-[360px]">
+                <div className="flex h-full min-h-72 w-full flex-col items-center justify-center px-6 text-center sm:min-h-90">
                   <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#26352D] text-[#91D7A8]">
                     <Check size={28} />
                   </div>
