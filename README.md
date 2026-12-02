@@ -1,95 +1,90 @@
 # YouTube Clone (Full-Stack)
 
-A YouTube-style video platform built with the MERN stack. The backend is a production-minded REST API (JWT auth, Cloudinary media storage, Redis caching, rate limiting, MongoDB transactions), and the frontend is a React 19 + Tailwind CSS 4 app that is under active development.
+A YouTube-style video platform built with React, Node.js, Express, and MongoDB. The project is under active development.
 
-> **Project status:** Backend API is largely complete. On the frontend, the app shell (navbar, sidebar, layout, routing), **Login / Sign Up** (with automatic token refresh), the **Video Upload** page (two-step upload with live progress), the **Home feed**, **watch page**, and basic **Profile** pages are done and connected to the API. The History page and several watch-page actions are still in progress. See the [Roadmap](#️-roadmap).
+## Project Status
 
-## 🚀 Tech Stack
+- Backend authentication, user, video, like, subscription, and watch-history APIs are implemented.
+- Frontend login, signup, home feed, video upload, personal profile, channel profile, and watch-page playback are implemented.
+- Automatic access-token refresh and route-level authentication redirects are implemented.
+- A draft-video cleanup job runs every six hours and removes drafts older than 24 hours.
+- History, comments, view tracking, search, and several watch-page actions are not completed yet.
 
-| Layer             | Technologies                                                                                                                             |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Frontend**      | React 19, Vite, Tailwind CSS 4, React Router 7, React Hook Form, Axios, React Hot Toast, Lucide Icons (Zustand for auth state, wired up) |
-| **Backend**       | Node.js (ES Modules), Express 5, REST APIs                                                                                               |
-| **Database**      | MongoDB with Mongoose ODM (transactions + aggregation pipelines, `mongoose-aggregate-paginate-v2`)                                       |
-| **Media Storage** | Cloudinary (videos, thumbnails, avatars, cover images), Multer for uploads                                                               |
-| **Caching**       | Redis via `ioredis`                                                                                                                      |
-| **Security**      | JWT (access + refresh tokens), bcrypt, Helmet, CORS, `express-rate-limit`                                                                |
+## Tech Stack
 
-## ✨ Features
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 19, Vite, Tailwind CSS 4, React Router 7, React Hook Form, Axios, Zustand |
+| Backend | Node.js (ES modules), Express 5 |
+| Database | MongoDB, Mongoose, aggregation pagination |
+| Storage | Cloudinary, Multer |
+| Cache | Redis via `ioredis` |
+| Security | JWT, bcrypt, HTTP-only cookies, Helmet, CORS, express-rate-limit |
 
-### Implemented (Backend)
+## Implemented Features
 
-- **Authentication:** Register, login, logout, and refresh-token flow using JWT access/refresh tokens stored in `httpOnly` cookies (the access token is also accepted via the `Authorization: Bearer` header). Passwords are hashed with bcrypt; the stored refresh token is validated on refresh.
-- **Input Validation:** Required-field checks, email format validation, minimum password length (8 characters), and duplicate username/email checks on register and profile update.
-- **User Management:** Update profile details, change password, update avatar and cover image (old image is removed from Cloudinary), delete account, get current user.
-- **Channels:** Channel details by username, including subscribers, the channel's videos, `videosCount`, and an `isSubscribed` flag for the logged-in user.
-- **Watch History:** Aggregation-based watch history that returns watched videos along with the channel (owner) username.
-- **Two-Step Video Upload (Draft → Publish):**
-  1. `POST /videos/upload-video` uploads only the video file to Cloudinary and creates a **draft** video document (stores `videoFile`, `duration`, `owner`).
-  2. `PATCH /videos/video/:id` adds the `title`, `description` and `thumbnail` to that draft (only the owner can publish it) and increments the user's `videosCount` inside a transaction.
-  - If publishing fails, the transaction is aborted and the draft video plus any uploaded thumbnail are cleaned up from Cloudinary/DB.
-  - This allows the frontend to start uploading the large video file immediately, while the user is still filling in the title/description/thumbnail.
-- **Video Management:** Delete videos (cleans up Cloudinary assets), fetch a single video, and fetch all videos of the **currently logged-in user** (with channel avatar and username, newest first).
-- **Paginated Video Feed:** Aggregation-based feed with pagination and configurable sorting (`page`, `limit`, `sortBy`, `sortType`). Public endpoint (no login required).
-- **Likes & Subscriptions:** Toggle like on a video and toggle subscribe on a channel. Both run inside transactions and keep the denormalized counters (`likes`, `subscribers`) in sync. Unique indexes prevent duplicate likes/subscriptions, and users cannot subscribe to themselves.
-- **Redis Caching:** A user's top 10 most-viewed videos are cached with a 2-minute TTL. Cache helpers fail safely, so the API keeps working even if Redis is down.
-- **Data Integrity:** MongoDB transactions keep video publishing/deletion and the user's `videosCount` consistent, with Cloudinary rollback if an upload fails.
-- **Security Hardening:** Helmet headers, CORS with credentials, and rate limiting (100 requests / 15 minutes per IP).
-- **Consistent Error Handling:** Centralised error middleware with `ApiError` / `ApiResponse` helpers and an `asyncHandler` wrapper.
+### Backend
 
-### Implemented (Frontend)
+- Register, login, logout, refresh access tokens, and password changes.
+- Update account details and profile images; delete old avatar/cover assets from Cloudinary.
+- Delete accounts and fetch the current authenticated user.
+- Fetch channel details, subscriber counts, videos, and subscription state.
+- Fetch watch history with the channel username for each watched video.
+- Upload a video as a draft, then publish it with title, description, and thumbnail.
+- Delete owned videos or drafts and clean up their Cloudinary assets.
+- Publish and delete videos inside MongoDB transactions.
+- Paginate and sort public video feeds.
+- Toggle video likes and channel subscriptions with transaction-safe counters.
+- Cache the top 10 videos for a user in Redis for two minutes.
+- Run scheduled cleanup of abandoned drafts older than 24 hours.
+- Apply Helmet, CORS credentials, request rate limiting, centralized error handling, and Cloudinary rollback on failed uploads.
 
-- Responsive app layout with Navbar (search bar, Create button, notifications), collapsible Sidebar, and mobile overlay sidebar. The sidebar's **You** item links to the profile page.
-- Client-side routing with React Router (`/`, `/login`, `/signup`, `/upload-video`, `/profile`)
-- **Login page:** username-or-email login, password validation, show/hide password, toast feedback — connected to the API
-- **Sign Up page:** full registration form with avatar and cover image upload (multipart `FormData`), validation, toast feedback — connected to the API
-- **Video Upload page (connected to the API):**
-  - The video starts uploading to the server as soon as it is selected, with a live **progress bar** (Axios `onUploadProgress`)
-  - **Cancel** the in-flight upload (`AbortController`) and **delete** the uploaded draft with the trash button
-  - **Video preview** and **thumbnail preview** modals before submitting
-  - Form validation with React Hook Form (video type, title max 300 chars, thumbnail must be JPG/PNG/WEBP and under 5 MB)
-  - The Submit button stays disabled until the video upload has finished; on submit the title, description and thumbnail are sent to publish the draft, and the user is redirected to Home
-- **Profile page:** shows the logged-in user's cover image, avatar, full name, username and subscriber count, plus a grid of their uploaded videos (thumbnail, views, time since upload) with loading and empty states
-- Preconfigured Axios instance (`withCredentials`, base URL from `VITE_API_URL`) so cookies are sent automatically
-- **Automatic token refresh:** an Axios response interceptor catches a `401`, calls `/users/refresh-access-token` once (a shared promise prevents duplicate refresh calls when several requests fail together) and retries the original request
-- **Route loaders:** `/login` redirects to Home if the user is already logged in, and `/profile` loads the current user and their videos in the loader and redirects to `/login` on a `401`
-- Reusable `VideoCard` and `VideoCardSkeleton` components with a loading-skeleton state
-- Utility helpers for formatting view counts (`1.2K views`) and relative time (`3 days ago`)
+### Frontend
 
-### In Progress (Frontend)
+- Responsive navbar, collapsible sidebar, mobile sidebar, and router setup.
+- Login and signup forms with validation and toast notifications.
+- Automatic initialization and restoration of authenticated user state.
+- Axios cookie support and automatic 401 access-token refresh.
+- Login redirect back to the requested page after authentication.
+- Authentication loaders for upload and profile routes.
+- Two-step video upload with:
+  - live upload progress;
+  - upload cancellation;
+  - draft deletion;
+  - video and thumbnail previews;
+  - JPG, PNG, and WEBP validation;
+  - title and thumbnail validation.
+- Home feed connected to the paginated video API.
+- Personal and public channel profile pages.
+- Watch page with video playback and subscription state.
+- Reusable video cards, skeleton loaders, view-count formatting, and relative-time formatting.
 
-- **History** page exists as a stub and is not added to the router yet
-- **Auth state:** global user state exists via Zustand (`useAuthStore`), but protected routes (e.g. `/upload-video` has no login guard), the current user in the navbar and logout are still to do. The sidebar's Shorts and Subscriptions items are placeholders without a route. The Profile page is currently outside the main `Layout` (no navbar/sidebar).
-- **Watch page:** the player and video/channel information are implemented, but like, subscribe, share, save, comments, suggested videos, and view-count tracking are still pending.
+## Project Structure
 
-## 📁 Project Structure
-
-```
+```text
 youtube/
 ├── Youtube-Backend/
-│   ├── public/temp/            # Temporary upload directory (Multer)
+│   ├── public/temp/
 │   └── src/
-│       ├── controllers/        # user, video, like, subscription logic
-│       ├── db/                 # MongoDB connection
-│       ├── middlewares/        # JWT auth (verifyJWT), Multer upload
-│       ├── models/             # User, Video, Like, Subscription schemas
-│       ├── redis/              # Redis client config
-│       ├── routes/             # Express routers
-│       ├── utils/              # ApiError, ApiResponse, asyncHandler, Cloudinary, Redis helpers
-│       ├── constants.js        # DB name
-│       ├── app.js              # Express app + middleware + routes
-│       └── index.js            # Server entry point
+│       ├── controllers/
+│       ├── db/
+│       ├── jobs/cleanupDrafts.js
+│       ├── middlewares/
+│       ├── models/
+│       ├── redis/
+│       ├── routes/
+│       ├── utils/
+│       ├── app.js
+│       └── index.js
 └── youtube-Frontend/
     └── src/
-        ├── api/                # Axios instance + 401 auto-refresh interceptor
-        ├── assets/             # Logo, placeholder avatar and thumbnail
+        ├── api/
         ├── components/
-        │   ├── common/         # VideoCard, VideoCardSkeleton, VideoPreview, ThumbnailPreview, ApiLoader
-        │   └── layout/         # Navbar, SideBar, OverlaySideBar, Layout
-        ├── context/            # SideBar open/close state
-        ├── pages/              # Home, Login, SignUp, VideoUpload, Profile, UserProfile, WatchPage, History
-        ├── routes/             # Router config (with loaders for /login and /profile)
-        ├── utils/              # DateViewFormat (formatViews, timeAgo)
+        ├── context/
+        ├── pages/
+        ├── routes/
+        ├── store/
+        ├── utils/
         ├── App.jsx
         └── main.jsx
 ```
@@ -229,40 +224,19 @@ All responses follow the same shape:
 }
 ```
 
-## 🗺️ Roadmap
+## Roadmap
 
-- [x] Backend REST API (auth, users, videos, likes, subscriptions)
-- [x] Redis caching with safe fallbacks
-- [x] App layout, sidebar, and routing
-- [x] Login / Signup pages and API integration
-- [x] Two-step video upload (draft → publish) on the backend
-- [x] Video upload page with progress bar, cancel, delete and previews
-- [x] Basic Profile page (cover, avatar, channel info, own videos grid)
-- [x] Automatic access-token refresh on the frontend (Axios interceptor)
-- [x] Connect Home page to the video feed API
-- [ ] Auth state on the frontend (protected routes, current user in navbar, logout)
-- [ ] Put the Profile page inside the main Layout (navbar + sidebar)
-- [ ] Global state with Redux Toolkit (user session, video feed)
-- [ ] Watch page actions (like, subscribe, share, save, comments, suggestions)
-- [x] Channel (other users) page
-- [ ] Watch History page
-- [ ] Comments system
-- [ ] View count tracking and watch-history updates on video watch
-- [ ] Search and trending videos (with Redis caching)
-
-### 🐞 Known issues / backend hardening to-do
-
-- [x] **Ownership check on video delete:** `DELETE /videos/delete/:id` now matches `owner: req.user._id`, so users can only delete their own videos.
-- [ ] **`videosCount` drift:** deleting an unpublished draft still decrements `videosCount`, even though the count is only incremented when a video is published. Only decrement for published videos (e.g. when `title`/`thumbnail` exist).
-- [ ] **Thumbnail cleanup on delete:** the check `deleteVideo?.thumbnail` in `deleteVideo` should be `deletedVideo?.thumbnail`, otherwise the thumbnail stays on Cloudinary.
-- [ ] **Hide drafts from the public feed:** `GET /videos/videoPage` also returns unpublished drafts (no title/thumbnail). Filter on published videos only.
-- [ ] **Orphaned drafts:** if the user closes the tab after step 1 and never publishes, the draft and its Cloudinary video stay. Add a cleanup job or expiry for old drafts.
-- [ ] **Populate channel info in the video feed** (owner username/avatar) so the Home cards can show the channel.
-- [ ] **Profile page:** the video grid shows `video.description` where the `title` should be shown.
-- [ ] **Temp uploads:** add `public/temp/*` (except `.gitkeep`) to the backend `.gitignore` so leftover uploaded files are never committed. `public/temp/` currently still contains leftover avatar/cover files (~15 MB) from earlier uploads; delete them and make sure Multer's temp files are removed after the Cloudinary upload.
-- [x] **Home page:** fetch the feed from `GET /videos/videoPage` instead of using placeholder cards.
-- [ ] **Channel/avatar shape:** `GET /videos/get-current-user-videos` returns `avatar` and `channel` as arrays (they come from `$userField.*`); use `$arrayElemAt` or `$unwind` so they are plain strings.
-- [ ] **Route guards:** `/upload-video` is reachable without being logged in; add a loader that redirects to `/login` on a `401`.
+- [ ] Add a visible logout action and current-user control to the navbar.
+- [ ] Put the personal profile page inside the main navbar/sidebar layout.
+- [ ] Connect all watch-page like, share, save, and comment controls to APIs/UI.
+- [ ] Add comments and comment persistence.
+- [ ] Track view counts and update watch history when a video is watched.
+- [ ] Add the Watch History page and route.
+- [ ] Add video search and trending video features.
+- [ ] Implement routes for the Shorts and Subscriptions sidebar placeholders.
+- [ ] Filter drafts out of personal and public channel video lists.
+- [ ] Display video titles consistently on Home cards.
+- [ ] Normalize channel username/avatar fields in video aggregation responses.
 
 ## 🔐 Security Notes
 
