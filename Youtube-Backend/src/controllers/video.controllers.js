@@ -177,6 +177,12 @@ const getVideo = asyncHandler(async (req, res) => {
     throw new ApiError("Invalid Id", 400);
   }
 
+  await Video.findByIdAndUpdate(id , {
+    $inc : {
+      views : 1
+    }
+  })
+  
   const video = await Video.aggregate([
     {
       $match: {
