@@ -76,7 +76,7 @@ const OverlaySideBar = () => {
                                     <Link
                                         to={item.path}
                                         onClick={() => setIsOpen(false)}
-                                        className="flex w-full gap-x-5 rounded-lg p-2 text-[15px] duration-150 hover:bg-[#3D3D3D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                                        className="flex w-full gap-x-5 rounded-lg p-2 text-[15px] duration-150 hover:bg-[#3D3D3D] focus-visible:outline focus-visible:outline-white"
                                     >
                                         {item.icon}
                                         <span>{item.Name}</span>

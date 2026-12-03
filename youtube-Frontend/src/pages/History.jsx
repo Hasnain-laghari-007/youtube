@@ -34,7 +34,7 @@ const History = () => {
 
   return (
     <main className="h-full min-w-0 flex-1 overflow-y-auto bg-[#0f0f0f] text-[#f1f1f1]">
-      <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-10 px-5 pb-12 pt-7 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16 lg:px-10">
+      <div className="mx-auto grid max-w-375 grid-cols-1 gap-10 px-5 pb-12 pt-7 sm:px-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16 lg:px-10">
         <section aria-labelledby="history-heading" className="min-w-0">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -58,7 +58,7 @@ const History = () => {
                 type="button"
                 onClick={() => revalidator.revalidate()}
                 disabled={revalidator.state === "loading"}
-                className="mt-5 rounded-full bg-[#f1f1f1] px-5 py-2 text-sm font-medium text-[#0f0f0f] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
+                className="mt-5 rounded-full bg-[#f1f1f1] px-5 py-2 text-sm font-medium text-[#0f0f0f] hover:bg-white focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
               >
                 {revalidator.state === "loading" ? "Loading…" : "Try again"}
               </button>
@@ -72,7 +72,7 @@ const History = () => {
               </p>
               <Link
                 to="/"
-                className="mt-5 rounded-full bg-[#f1f1f1] px-5 py-2 text-sm font-medium text-[#0f0f0f] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="mt-5 rounded-full bg-[#f1f1f1] px-5 py-2 text-sm font-medium text-[#0f0f0f] hover:bg-white focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 Browse videos
               </Link>
@@ -85,7 +85,7 @@ const History = () => {
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                className="mt-4 rounded-full bg-[#272727] px-4 py-2 text-sm font-medium hover:bg-[#3f3f3f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="mt-4 rounded-full bg-[#272727] px-4 py-2 text-sm font-medium hover:bg-[#3f3f3f] focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 Clear search
               </button>
@@ -101,7 +101,7 @@ const History = () => {
                     <Link
                       to={`/watch/${video._id}`}
                       aria-label={`Watch ${video.title || "video"}`}
-                      className="group relative aspect-video w-[42%] max-w-64 shrink-0 overflow-hidden rounded-xl bg-[#272727] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                      className="group relative aspect-video w-[42%] max-w-64 shrink-0 overflow-hidden rounded-xl bg-[#272727] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     >
                       {video.thumbnail ? (
                         <img
@@ -166,7 +166,7 @@ const History = () => {
                 type="button"
                 onClick={() => setSearch("")}
                 aria-label="Clear search"
-                className="rounded-full p-1.5 text-[#aaa] hover:bg-[#272727] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                className="rounded-full p-1.5 text-[#aaa] hover:bg-[#272727] hover:text-white focus-visible:outline focus-visible:outline-white"
               >
                 <X size={18} />
               </button>
