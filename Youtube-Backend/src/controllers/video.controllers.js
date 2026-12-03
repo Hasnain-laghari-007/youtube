@@ -226,6 +226,14 @@ const getVideo = asyncHandler(async (req, res) => {
   if (!video.length) {
     throw new ApiError("Video not found", 404);
   }
+  if (userId) {
+    await User.findByIdAndUpdate(userId, {
+      $pull: { watchHistory: video[0]._id },
+    });
+    await User.findByIdAndUpdate(userId, {
+      $push: { watchHistory: video[0]._id },
+    });
+  }
   const isSubscribed = await Subscription.findOne({
     subscriber: userId,
     channel: video[0]?.owner?._id,
