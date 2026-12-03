@@ -1,4 +1,4 @@
-import { House, Play, TvMinimalPlay, CircleUser } from 'lucide-react';
+import { House, Play, TvMinimalPlay, CircleUser, History } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 
 const sideBarItems = [
@@ -6,6 +6,7 @@ const sideBarItems = [
   { id: 2, name: "Shorts", icon: <Play />, path: null },
   { id: 3, name: "Subscriptions", icon: <TvMinimalPlay />, path: null },
   { id: 4, name: "You", icon: <CircleUser />, path: "/profile" },
+  { id: 5, name: "History", icon: <History />, path: "/history" },
 ];
 
 const itemClass =

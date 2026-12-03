@@ -2,6 +2,7 @@ import { House, Play, Bell, CircleUser, RotateCcw, Menu, Clock, ThumbsUp, ArrowD
 import { useContext } from "react"
 import { sideBarContext } from "../../context/SideBarContext.jsx"
 import logoImg from "../../assets/youtube-logo-icon.jpg"
+import { Link } from "react-router-dom"
 
 const OverlaySideBar = () => {
     let { isOpen, setIsOpen } = useContext(sideBarContext)
@@ -24,7 +25,8 @@ const OverlaySideBar = () => {
         },
         {
             icon: <RotateCcw />,
-            Name: "History"
+            Name: "History",
+            path: "/history"
         },
         {
             icon: <Menu />,
@@ -69,9 +71,22 @@ const OverlaySideBar = () => {
                 <ul className="flex flex-col w-full">
                     {
                         items.map((item, idx) => (
-                            <li className="flex gap-x-5 w-full p-2 rounded-lg cursor-pointer hover:bg-[#3D3D3D] duration-150 text-[15px]" key={idx}>
-                                {item.icon}
-                                <p>{item.Name}</p>
+                            <li key={idx}>
+                                {item.path ? (
+                                    <Link
+                                        to={item.path}
+                                        onClick={() => setIsOpen(false)}
+                                        className="flex w-full gap-x-5 rounded-lg p-2 text-[15px] duration-150 hover:bg-[#3D3D3D] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                                    >
+                                        {item.icon}
+                                        <span>{item.Name}</span>
+                                    </Link>
+                                ) : (
+                                    <div className="flex w-full gap-x-5 rounded-lg p-2 text-[15px] duration-150 hover:bg-[#3D3D3D]">
+                                        {item.icon}
+                                        <span>{item.Name}</span>
+                                    </div>
+                                )}
                             </li>
                         ))
                     }
