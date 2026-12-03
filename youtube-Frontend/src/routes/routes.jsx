@@ -10,6 +10,7 @@ import ApiLoader from "../components/common/ApiLoader.jsx"
 import { api } from "../api/axios.js";
 import toast from "react-hot-toast";
 import WatchPage from "../pages/WatchPage.jsx";
+import History from "../pages/History.jsx";
 
 const RootLayout = () => {
     return (
@@ -38,6 +39,22 @@ const router = createBrowserRouter([
                             } catch (error) {
                                 toast.error(error.response?.data?.message || "Something went wrong!")
                                 return { videos: [] }
+                            }
+                        }
+                    },
+                    {
+                        path: "/history",
+                        element: <History />,
+                        loader: async () => {
+                            try {
+                                const response = await api.get("/users/watch-history")
+                                return { history: response.data?.data || [] }
+                            } catch (error) {
+                                if (error.response?.status === 401) {
+                                    return redirect(`/login?redirect=${encodeURIComponent("/history")}`)
+                                }
+                                toast.error(error.response?.data?.message || "Could not load watch history")
+                                return { history: [], loadError: true }
                             }
                         }
                     }
