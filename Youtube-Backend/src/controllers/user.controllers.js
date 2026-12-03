@@ -437,17 +437,26 @@ const getWatchHistory = asyncHandler(async (req, res) => {
     {
       $project: {
         watchedVideos: 1,
+        watchHistory: 1,
         _id: 0,
       },
     },
   ]);
   if (!user?.length) throw new ApiError("User not found", 404);
+  const videosById = new Map(
+    user[0].watchedVideos.map((video) => [video._id.toString(), video]),
+  );
+  const watchedVideos = user[0].watchHistory
+    .slice()
+    .reverse()
+    .map((videoId) => videosById.get(videoId.toString()))
+    .filter(Boolean);
   return res
     .status(200)
     .json(
       new ApiResponse(
         "watch history fetched successfully",
-        user[0]?.watchedVideos,
+        watchedVideos,
         200,
       ),
     );
