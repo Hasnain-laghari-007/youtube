@@ -115,12 +115,12 @@ npm install
 Create a `.env` file inside `Youtube-Backend/`:
 
 ```env
-PORT=5000
+PORT=8000
 MONGODBURI=<your-mongodb-connection-string>   # without a database name, it is added automatically
 CORS=http://localhost:5173
 
 ACCESS_TOKEN_SECRET=<long-random-string>
-ACCESS_TOKEN_EXPIRY=15m
+ACCESS_TOKEN_EXPIRY=1d
 REFRESH_TOKEN_SECRET=<another-long-random-string>
 REFRESH_TOKEN_EXPIRY=7d
 
@@ -137,7 +137,7 @@ Start the server (runs with nodemon):
 npm start
 ```
 
-The API will be available at `http://localhost:5000/api/v1`.
+The API will be available at `http://localhost:8000/api/v1`.
 
 ### 3. Setup the Frontend
 
@@ -149,7 +149,7 @@ npm install
 Create a `.env` file inside `youtube-Frontend/`:
 
 ```env
-VITE_API_URL=http://localhost:5000/api/v1
+VITE_API_URL=http://localhost:8000/api/v1
 ```
 
 Start the dev server:
