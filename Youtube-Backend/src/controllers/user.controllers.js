@@ -290,8 +290,16 @@ const userChannelDetails = asyncHandler(async (req, res) => {
     {
       $lookup: {
         from: "videos",
-        localField: "_id",
-        foreignField: "owner",
+        let: { userId: "$_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr : {
+                $and : [{$eq : ["$owner" , "$$userId"]},{$eq : ["$isDraft" , false]}]
+              }
+            },
+          },
+        ],
         as: "videos",
       },
     },
@@ -346,14 +354,14 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
   const accessTokenOptions = {
     httpOnly: true,
     secure: true,
-    maxAge: 1 * 24 * 60 * 60 * 1000
-};
+    maxAge: 1 * 24 * 60 * 60 * 1000,
+  };
 
-const refreshTokenOptions = {
+  const refreshTokenOptions = {
     httpOnly: true,
     secure: true,
-    maxAge: 7 * 24 * 60 * 60 * 1000
-};
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  };
   return res
     .status(200)
     .cookie("accessToken", accessToken, accessTokenOptions)
@@ -454,11 +462,7 @@ const getWatchHistory = asyncHandler(async (req, res) => {
   return res
     .status(200)
     .json(
-      new ApiResponse(
-        "watch history fetched successfully",
-        watchedVideos,
-        200,
-      ),
+      new ApiResponse("watch history fetched successfully", watchedVideos, 200),
     );
 });
 
