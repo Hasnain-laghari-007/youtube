@@ -251,7 +251,7 @@ const getVideo = asyncHandler(async (req, res) => {
   } else {
     video[0].liked = false;
   }
-  
+
   const isSubscribed = await Subscription.findOne({
     subscriber: userId,
     channel: video[0]?.owner?._id,
@@ -363,6 +363,7 @@ const getCurrentUserVideos = asyncHandler(async (req, res) => {
     {
       $match: {
         owner: userId,
+        isDraft : false
       },
     },
     {
