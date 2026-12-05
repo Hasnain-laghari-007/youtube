@@ -12,6 +12,7 @@ import { Video } from "../models/video.model.js";
 import mongoose from "mongoose";
 import { User } from "../models/user.model.js";
 import { Subscription } from "../models/subscription.model.js";
+import { Like } from "../models/like.model.js";
 
 const uploadVideo = asyncHandler(async (req, res) => {
   const { title, description = "" } = req.body;
@@ -45,7 +46,7 @@ const uploadVideo = asyncHandler(async (req, res) => {
           title,
           description,
           thumbnail: thumbnailFile?.secure_url,
-          isDraft : false
+          isDraft: false,
         },
       },
       { new: true },
@@ -102,7 +103,7 @@ const uploadVideoDraft = asyncHandler(async (req, res) => {
           videoFile: videoFile.secure_url,
           duration: videoFile.duration,
           owner: req.user?._id,
-          isDraft : true
+          isDraft: true,
         },
       ],
       { session },
@@ -145,7 +146,7 @@ const deleteVideo = asyncHandler(async (req, res) => {
     if (!deletedVideo) {
       throw new ApiError("Video not found", 404);
     }
-    
+
     if (!deletedVideo?.isDraft) {
       await User.findByIdAndUpdate(req.user?._id, {
         $inc: {
@@ -177,12 +178,12 @@ const getVideo = asyncHandler(async (req, res) => {
     throw new ApiError("Invalid Id", 400);
   }
 
-  await Video.findByIdAndUpdate(id , {
-    $inc : {
-      views : 1
-    }
-  })
-  
+  await Video.findByIdAndUpdate(id, {
+    $inc: {
+      views: 1,
+    },
+  });
+
   const video = await Video.aggregate([
     {
       $match: {
@@ -240,6 +241,17 @@ const getVideo = asyncHandler(async (req, res) => {
       $push: { watchHistory: video[0]._id },
     });
   }
+
+  const isLiked = await Like.findOne({
+    video: new mongoose.Types.ObjectId(id),
+    liker: new mongoose.Types.ObjectId(userId),
+  });
+  if (isLiked) {
+    video[0].liked = true;
+  } else {
+    video[0].liked = false;
+  }
+  
   const isSubscribed = await Subscription.findOne({
     subscriber: userId,
     channel: video[0]?.owner?._id,

@@ -3,17 +3,52 @@ import { useLoaderData, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../store/useAuthStore'
 import toast from 'react-hot-toast'
 import { api } from '../api/axios'
+import {ThumbsUp} from "lucide-react"
 
 const WatchPage = () => {
   const location = useLocation()
   const navigate = useNavigate()
   let { video } = useLoaderData()
-  const [subscribed, setSubscribed] = useState(video?.channelSubscribed || false)
-  const [subsProcess, setSubProcess] = useState(false)
-  const [subscribers, setSubscribers] = useState(video?.owner?.subscribers || 0)
+
+  const [liked , setLiked] = useState(video?.liked || false) // liked or not liked state
+  const [likes , setLikes] = useState(video?.likes || 0) // Total likes
+  const [likeProcess , setLikeProcess] = useState(false) // Like process
+
+  const [subscribed, setSubscribed] = useState(video?.channelSubscribed || false) // subscribed or not subscribed state
+  const [subscribers, setSubscribers] = useState(video?.owner?.subscribers || 0) // Total Subscribers
+  const [subsProcess, setSubProcess] = useState(false) // Subscribe Process
 
   let user = useAuthStore(s => s.user)
   let isAuthLoading = useAuthStore(s => s.isAuthLoading)
+
+  async function handleLike(){
+    if (isAuthLoading) return
+    if (user === null) {
+      navigate(`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`)
+      return
+    }
+
+    const prevLikeState = liked
+    setLiked(!prevLikeState)
+    const prevLikes = likes
+    if(liked === true){
+      setLikes(prevLikes - 1)
+    }
+    else {
+      setLikes(prevLikes + 1)
+    }
+    setLikeProcess(true)
+    try {
+      await api.post(`/likes/toggle/v/${video?._id}`)
+    } catch (error) {
+      toast.error(error.response?.data?.message || "SomeThing went wrong",{id : "like error PopUp"})
+      setLiked(prevLikeState)
+      setLikes(prevLikes)
+    }
+    finally{
+      setLikeProcess(false)
+    }
+  }
 
   async function handleClick() {
     if (isAuthLoading) return
@@ -35,6 +70,7 @@ const WatchPage = () => {
     } catch (error) {
       toast.error(error.response?.data?.message || "Something went wrong", { id: "subscription-error" })
       setSubscribed(prev)
+      setSubscribers(prevSubscribers)
     }
     finally {
       setSubProcess(false)
@@ -95,8 +131,18 @@ const WatchPage = () => {
             <div className="flex items-center gap-2">
               {/* Like / Dislike pill */}
               <div className="flex overflow-hidden rounded-full bg-[#272727]">
-                <button className="flex items-center gap-2 px-4 py-2 text-sm font-medium hover:bg-[#3f3f3f]">
-                  👍 {video?.likes ?? 0}
+                <button 
+                disabled={likeProcess}
+                onClick={handleLike}
+                className="flex items-center gap-2 px-4 py-2 text-sm font-medium cursor-pointer hover:bg-[#3f3f3f]">
+                  {liked ? (
+                    <ThumbsUp className="w-5 h-5 text-white fill-white" />
+                  ) : (
+                    <ThumbsUp className="w-5 h-5 text-gray-400" />
+                  )}
+                  {
+                    likes
+                  }
                 </button>
                 <span className="my-2 w-px bg-[#3f3f3f]" />
               </div>
