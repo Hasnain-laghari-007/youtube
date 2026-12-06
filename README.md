@@ -8,7 +8,7 @@ A YouTube-style video platform built with React, Node.js, Express, and MongoDB. 
 - Frontend login, signup, home feed, video upload, personal profile, channel profile, and watch-page playback are implemented.
 - Automatic access-token refresh and route-level authentication redirects are implemented.
 - A draft-video cleanup job runs every six hours and removes drafts older than 24 hours.
-- History, comments, view tracking, search, and several watch-page actions are not completed yet.
+- Comments, search, and several watch-page actions are not completed yet.
 
 ## Tech Stack
 
@@ -230,8 +230,8 @@ All responses follow the same shape:
 - [ ] Put the personal profile page inside the main navbar/sidebar layout.
 - [ ] Connect all watch-page like, share, save, and comment controls to APIs/UI.
 - [ ] Add comments and comment persistence.
-- [ ] Track view counts and update watch history when a video is watched.
-- [ ] Add the Watch History page and route.
+- [x] Track view counts and update watch history when a video is watched.
+- [x] Add the Watch History page and route.
 - [ ] Add video search and trending video features.
 - [ ] Implement routes for the Shorts and Subscriptions sidebar placeholders.
 - [ ] Filter drafts out of personal and public channel video lists.
