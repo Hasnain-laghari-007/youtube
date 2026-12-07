@@ -13,6 +13,7 @@ import mongoose from "mongoose";
 import { User } from "../models/user.model.js";
 import { Subscription } from "../models/subscription.model.js";
 import { Like } from "../models/like.model.js";
+import { Comment } from "../models/comment.model.js";
 
 const uploadVideo = asyncHandler(async (req, res) => {
   const { title, description = "" } = req.body;
@@ -261,6 +262,14 @@ const getVideo = asyncHandler(async (req, res) => {
   } else {
     video[0].channelSubscribed = false;
   }
+
+  let comments = await Comment.find({
+    video : video[0]._id
+  })
+  .sort({createdAt : -1})
+  .populate("user","_id username avatar")
+
+  video[0].comments = comments
 
   return res
     .status(200)
