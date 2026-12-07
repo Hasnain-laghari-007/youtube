@@ -1,27 +1,32 @@
 import React, { useState } from 'react'
 import { useLoaderData, Link, useNavigate, useLocation } from 'react-router-dom'
-import { useAuthStore } from '../store/useAuthStore'
+import { useAuthStore } from '../store/useAuthStore.js'
 import toast from 'react-hot-toast'
-import { api } from '../api/axios'
-import {ThumbsUp} from "lucide-react"
+import { api } from '../api/axios.js'
+import { ThumbsUp, SendHorizontal } from "lucide-react"
 
 const WatchPage = () => {
   const location = useLocation()
   const navigate = useNavigate()
   let { video } = useLoaderData()
 
-  const [liked , setLiked] = useState(video?.liked || false) // liked or not liked state
-  const [likes , setLikes] = useState(video?.likes || 0) // Total likes
-  const [likeProcess , setLikeProcess] = useState(false) // Like process
+  const [liked, setLiked] = useState(video?.liked || false) // liked or not liked state
+  const [likes, setLikes] = useState(video?.likes || 0) // Total likes
+  const [likeProcess, setLikeProcess] = useState(false) // Like process
 
   const [subscribed, setSubscribed] = useState(video?.channelSubscribed || false) // subscribed or not subscribed state
   const [subscribers, setSubscribers] = useState(video?.owner?.subscribers || 0) // Total Subscribers
   const [subsProcess, setSubProcess] = useState(false) // Subscribe Process
 
+  const [commentInput, setCommentInput] = useState("") // Comment local state
+  const [commentProcess, setCommentProcess] = useState(false)
+  const [videoComments, setVideoComments] = useState(video?.comments || [])
+
+  console.log(videoComments)
   let user = useAuthStore(s => s.user)
   let isAuthLoading = useAuthStore(s => s.isAuthLoading)
 
-  async function handleLike(){
+  async function handleLike() {
     if (isAuthLoading) return
     if (user === null) {
       navigate(`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`)
@@ -31,7 +36,7 @@ const WatchPage = () => {
     const prevLikeState = liked
     setLiked(!prevLikeState)
     const prevLikes = likes
-    if(liked === true){
+    if (liked === true) {
       setLikes(prevLikes - 1)
     }
     else {
@@ -41,11 +46,11 @@ const WatchPage = () => {
     try {
       await api.post(`/likes/toggle/v/${video?._id}`)
     } catch (error) {
-      toast.error(error.response?.data?.message || "SomeThing went wrong",{id : "like error PopUp"})
+      toast.error(error.response?.data?.message || "SomeThing went wrong", { id: "like error PopUp" })
       setLiked(prevLikeState)
       setLikes(prevLikes)
     }
-    finally{
+    finally {
       setLikeProcess(false)
     }
   }
@@ -75,6 +80,43 @@ const WatchPage = () => {
     finally {
       setSubProcess(false)
     }
+  }
+
+  async function handleComment() {
+    if (isAuthLoading) return
+    if (!user) {
+      navigate(`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`)
+      return
+    }
+    if (commentInput === "") return
+
+    setCommentProcess(true)
+    const prevComments = [...videoComments] // previous comments
+
+    try {
+      let res = await api.post(`/comments/comment`,
+        {
+          comment: {
+            content: commentInput,
+            videoId : video?._id
+          }
+        })
+
+      setVideoComments([
+        { _id : res.data?.data?._id,content: commentInput, user: { _id: user?._id, username: user?.username, avatar: user?.avatar } }
+        , ...prevComments])
+        setCommentInput("")
+    } catch (error) {
+
+      toast.error(error.response?.data?.message || "Something went wrong")
+      setVideoComments([...prevComments])
+
+    }
+
+    finally {
+      setCommentProcess(false)
+    }
+
   }
 
   return (
@@ -131,10 +173,10 @@ const WatchPage = () => {
             <div className="flex items-center gap-2">
               {/* Like / Dislike pill */}
               <div className="flex overflow-hidden rounded-full bg-[#272727]">
-                <button 
-                disabled={likeProcess}
-                onClick={handleLike}
-                className="flex items-center gap-2 px-4 py-2 text-sm font-medium cursor-pointer hover:bg-[#3f3f3f]">
+                <button
+                  disabled={likeProcess}
+                  onClick={handleLike}
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium cursor-pointer hover:bg-[#3f3f3f]">
                   {liked ? (
                     <ThumbsUp className="w-5 h-5 text-white fill-white" />
                   ) : (
@@ -172,24 +214,33 @@ const WatchPage = () => {
           {/* Comments */}
           <section className="mt-6">
             <h2 className="text-xl font-semibold">
-              {video?.comments ?? 0} Comments
+              {videoComments?.length ?? 0} Comments
             </h2>
 
-            <div className="mt-5 flex gap-3">
-              <div className="h-10 w-10 shrink-0 rounded-full bg-[#3f3f3f]" />
+            <div className="mt-5 flex gap-3 relative">
+              <img src={user?.avatar || ""} className="h-7 w-7 shrink-0 rounded-full bg-[#3f3f3f]" />
               <input
                 type="text"
+                value={commentInput}
+                onChange={(e) => setCommentInput(e.target.value)}
                 placeholder="Add a comment..."
                 className="w-full border-b border-[#717171] bg-transparent pb-1 text-sm text-[#f1f1f1] outline-none placeholder:text-[#aaaaaa] focus:border-white"
               />
+              <button
+                disabled = {commentProcess}
+                className='absolute right-3 transition-all cursor-pointer'
+                onClick={handleComment}
+                type="button">
+                <SendHorizontal className="text-[#6e6d6d] hover:text-white" size={19} />
+              </button>
             </div>
 
             <div className="mt-6 space-y-5">
-              {(video?.comments || []).map((c) => (
-                <div key={c._id} className="flex gap-3">
-                  <div className="h-10 w-10 shrink-0 rounded-full bg-[#3f3f3f]" />
+              {(videoComments).map((c) => (
+                <div key={c._id} className="flex items-center gap-3">
+                  <img src={c.user?.avatar} className="h-5 w-5 shrink-0 rounded-full bg-[#3f3f3f]" />
                   <div>
-                    <p className="text-[13px] font-medium">{c.owner?.username}</p>
+                    <Link to={`/user/${c.user?.username}`} className="text-[13px] font-medium cursor-pointer text-gray-400 hover:text-white">{c.user?.username}</Link>
                     <p className="text-sm">{c.content}</p>
                   </div>
                 </div>
