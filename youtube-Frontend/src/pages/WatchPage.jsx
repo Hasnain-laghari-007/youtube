@@ -1,9 +1,10 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { useLoaderData, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../store/useAuthStore.js'
 import toast from 'react-hot-toast'
 import { api } from '../api/axios.js'
 import { ThumbsUp, SendHorizontal } from "lucide-react"
+import { timeAgo } from '../utils/DateViewFormat.js'
 
 const WatchPage = () => {
   const location = useLocation()
@@ -212,36 +213,41 @@ const WatchPage = () => {
           </div>
 
           {/* Comments */}
-          <section className="mt-6">
-            <h2 className="text-xl font-semibold">
+          <section className="mt-8">
+            <h2 className="text-xl font-semibold leading-7 tracking-tight">
               {videoComments?.length ?? 0} Comments
             </h2>
 
-            <div className="mt-5 flex gap-3 relative">
-              <img src={user?.avatar || ""} className="h-7 w-7 shrink-0 rounded-full bg-[#3f3f3f]" />
+            <div className="relative mt-7 flex items-start gap-4">
+              <img src={user?.avatar || ""} className="h-10 w-10 shrink-0 rounded-full bg-[#272727] object-cover" />
               <input
                 type="text"
                 value={commentInput}
                 onChange={(e) => setCommentInput(e.target.value)}
                 placeholder="Add a comment..."
-                className="w-full border-b border-[#717171] bg-transparent pb-1 text-sm text-[#f1f1f1] outline-none placeholder:text-[#aaaaaa] focus:border-white"
+                className="w-full border-b border-[#3f3f3f] bg-transparent pb-2.5 pr-12 text-sm leading-5 text-[#f1f1f1] outline-none placeholder:text-[#aaaaaa] transition-colors focus:border-white"
               />
               <button
                 disabled = {commentProcess}
-                className='absolute right-3 transition-all cursor-pointer'
+                className="absolute bottom-1 right-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#aaaaaa] transition-colors hover:bg-[#272727] hover:text-white focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={handleComment}
                 type="button">
-                <SendHorizontal className="text-[#6e6d6d] hover:text-white" size={19} />
+                <SendHorizontal size={19} />
               </button>
             </div>
 
-            <div className="mt-6 space-y-5">
+            <div className="mt-8 space-y-7">
               {(videoComments).map((c) => (
-                <div key={c._id} className="flex items-center gap-3">
-                  <img src={c.user?.avatar} className="h-5 w-5 shrink-0 rounded-full bg-[#3f3f3f]" />
-                  <div>
-                    <Link to={`/user/${c.user?.username}`} className="text-[13px] font-medium cursor-pointer text-gray-400 hover:text-white">{c.user?.username}</Link>
-                    <p className="text-sm">{c.content}</p>
+                <div key={c._id} className="flex items-start gap-4">
+                  <img src={c.user?.avatar} className="h-10 w-10 shrink-0 rounded-full bg-[#272727] object-cover" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                      <Link to={`/user/${c.user?.username}`} className="cursor-pointer text-sm font-medium leading-5 text-[#f1f1f1] hover:text-white">{c.user?.username}</Link>
+                      <span className="text-xs leading-5 text-[#aaaaaa]">
+                        {c.createdAt ? timeAgo(c.createdAt) : "Just now"}
+                      </span>
+                    </div>
+                    <p className="mt-1 wrap-break-word whitespace-pre-wrap text-sm leading-6 text-[#f1f1f1]">{c.content}</p>
                   </div>
                 </div>
               ))}
