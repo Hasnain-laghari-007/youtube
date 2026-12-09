@@ -1,4 +1,4 @@
-# YouTube Clone (Full-Stack)
+# Full-Stack Video Sharing Platform
 
 A YouTube-style video platform built with React, Node.js, Express, and MongoDB. The project is under active development.
 
@@ -8,7 +8,7 @@ A YouTube-style video platform built with React, Node.js, Express, and MongoDB. 
 - Frontend login, signup, home feed, video upload, personal profile, channel profile, and watch-page playback are implemented.
 - Automatic access-token refresh and route-level authentication redirects are implemented.
 - A draft-video cleanup job runs every six hours and removes drafts older than 24 hours.
-- Comments, search, and several watch-page actions are not completed yet.
+- Viewers can like videos, subscribe to channels, post comments, and revisit their watch history. Global search, sharing, and saving are not implemented yet.
 
 ## Tech Stack
 
@@ -30,6 +30,7 @@ A YouTube-style video platform built with React, Node.js, Express, and MongoDB. 
 - Delete accounts and fetch the current authenticated user.
 - Fetch channel details, subscriber counts, videos, and subscription state.
 - Fetch watch history with the channel username for each watched video.
+- Persist comments and include them with their authors when fetching a video.
 - Upload a video as a draft, then publish it with title, description, and thumbnail.
 - Delete owned videos or drafts and clean up their Cloudinary assets.
 - Publish and delete videos inside MongoDB transactions.
@@ -54,9 +55,10 @@ A YouTube-style video platform built with React, Node.js, Express, and MongoDB. 
   - video and thumbnail previews;
   - JPG, PNG, and WEBP validation;
   - title and thumbnail validation.
-- Home feed connected to the paginated video API.
+- Home feed loads the first page from the paginated video API.
 - Personal and public channel profile pages.
-- Watch page with video playback and subscription state.
+- Watch page with video playback, likes, channel subscriptions, and comment posting and display.
+- Watch History page with a local filter by title, description, or channel.
 - Reusable video cards, skeleton loaders, view-count formatting, and relative-time formatting.
 
 ## Project Structure
@@ -93,7 +95,7 @@ youtube/
 
 ### Prerequisites
 
-- Node.js 20.19+ or 22.12+ and npm
+- Node.js 24 (recommended) and npm
 - A MongoDB instance (local or [MongoDB Atlas](https://www.mongodb.com/atlas)). **Replica set is required** because the API uses transactions (Atlas works out of the box).
 - A Redis instance (defaults to `redis://localhost:6379`)
 - A free [Cloudinary](https://cloudinary.com/) account
@@ -101,8 +103,8 @@ youtube/
 ### 1. Clone the repository
 
 ```bash
-git clone <your-repo-url>
-cd <your-repo-folder>
+git clone https://github.com/Hasnain-laghari-007/youtube.git
+cd youtube
 ```
 
 ### 2. Setup the Backend
@@ -110,6 +112,7 @@ cd <your-repo-folder>
 ```bash
 cd Youtube-Backend
 npm install
+node -e "require('node:fs').mkdirSync('public/temp', { recursive: true })"
 ```
 
 Create a `.env` file inside `Youtube-Backend/`:
@@ -137,12 +140,14 @@ Start the server (runs with nodemon):
 npm start
 ```
 
-The API will be available at `http://localhost:8000/api/v1`.
+With the example configuration, the API is available at `http://localhost:8000/api/v1`. If `PORT` is unset, the backend defaults to `5000`; set the frontend API URL to match.
 
 ### 3. Setup the Frontend
 
+Open a second terminal in the repository root:
+
 ```bash
-cd ../youtube-Frontend
+cd youtube-Frontend
 npm install
 ```
 
@@ -173,7 +178,7 @@ Base URL: `/api/v1` | 🔒 = requires authentication (JWT via cookie or `Authori
 | Method | Endpoint                  | Description                                                                                               |
 | ------ | ------------------------- | --------------------------------------------------------------------------------------------------------- |
 | POST   | `/register-user`          | Register (multipart: `avatar` (required), `coverImage`, plus `username`, `email`, `password`, `fullName`) |
-| POST   | `/login`                  | Login with `email` or `username` + `password`                                                             |
+| POST   | `/login`                  | Login with JSON fields `UsernameOrEmail` and `password` |
 | POST   | `/refresh-access-token`   | Get a new access token (uses the refresh token cookie or body)                                            |
 | POST   | `/logout` 🔒              | Logout                                                                                                    |
 | GET    | `/current-user` 🔒        | Get logged-in user                                                                                        |
@@ -192,7 +197,7 @@ Base URL: `/api/v1` | 🔒 = requires authentication (JWT via cookie or `Authori
 | GET    | `/videoPage`                  | Paginated video feed (`page`, `limit`, `sortBy`, `sortType`)                        |
 | POST   | `/upload-video` 🔒            | **Step 1:** upload the video file and create a draft (multipart: `Video`)           |
 | PATCH  | `/video/:id` 🔒               | **Step 2:** publish the draft (multipart: `Thumbnail`, plus `title`, `description`) |
-| GET    | `/video/:id` 🔒               | Get a single video                                                                  |
+| GET    | `/video/:id`               | Get a video and its comments. Authentication is optional; signed-in requests also update watch history. |
 | GET    | `/get-current-user-videos` 🔒 | All videos of the logged-in user (with channel `avatar` and `username`)             |
 | DELETE | `/delete/:id` 🔒              | Delete a video (also used to discard an unpublished draft)                          |
 | GET    | `/top-videos/:id` 🔒          | A user's top 10 videos by views (Redis-cached, 2-minute TTL)                        |
@@ -211,9 +216,17 @@ Base URL: `/api/v1` | 🔒 = requires authentication (JWT via cookie or `Authori
 | ------ | ------------------ | --------------------------------------------------------------------- |
 | POST   | `/toggle/v/:id` 🔒 | Subscribe / unsubscribe to a channel (`:id` is the channel's user ID) |
 
+### Comments — `/comments`
+
+| Method | Endpoint | Description |
+| ------ | -------- | ----------- |
+| POST | `/comment` 🔒 | Post a comment using JSON: `{ "comment": { "videoId": "...", "content": "..." } }` |
+
+Comments are retrieved through `GET /videos/video/:id`; comment editing, deletion, and pagination are not implemented.
+
 ### Response Format
 
-All responses follow the same shape:
+Example successful API response:
 
 ```json
 {
@@ -226,17 +239,21 @@ All responses follow the same shape:
 
 ## Roadmap
 
-- [ ] Add a visible logout action and current-user control to the navbar.
-- [ ] Put the personal profile page inside the main navbar/sidebar layout.
-- [ ] Connect all watch-page like, share, save, and comment controls to APIs/UI.
-- [ ] Add comments and comment persistence.
-- [x] Track view counts and update watch history when a video is watched.
-- [x] Add the Watch History page and route.
-- [ ] Add video search and trending video features.
-- [ ] Implement routes for the Shorts and Subscriptions sidebar placeholders.
-- [ ] Filter drafts out of personal and public channel video lists.
-- [ ] Display video titles consistently on Home cards.
-- [ ] Normalize channel username/avatar fields in video aggregation responses.
+### Portfolio demo priorities
+
+- [ ] Block direct watch access to drafts and hide or clearly label drafts on the personal profile. Home and public channel lists already filter drafts.
+- [ ] Connect navbar search to an API and results page for published videos. History search only filters previously watched videos.
+- [ ] Show titles instead of descriptions on Home cards and add a Load More control.
+- [ ] Add visible logout, put the personal profile in the main layout, and add controls to edit video metadata and delete owned videos.
+- [ ] Add a copy-link share action and replace or hide placeholder suggestions and the inactive Save button.
+- [ ] Seed a live demo with sample videos and channels. Verify guest browsing, searching, and playback on mobile.
+- [ ] Check that guests cannot watch drafts, users cannot edit or delete videos they do not own, and published videos appear in search.
+
+### Later improvements
+
+- [ ] Add Shorts, a subscriptions feed, trending, and saved videos.
+- [ ] Add comment editing, deletion, and pagination, and a frontend UI for account settings.
+- [ ] Normalize channel username and avatar fields across video responses.
 
 ## 🔐 Security Notes
 
