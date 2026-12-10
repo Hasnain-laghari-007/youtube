@@ -138,6 +138,9 @@ const router = createBrowserRouter([
                         let response = await api.get(`/videos/video/${params.id}`)
                         return { video: response.data?.data }
                     } catch (error) {
+                        if(error.response?.status === 404){
+                            return {video : {} , notFound : true }
+                        }
                         toast.error(error.response?.data?.message || "Something went wrong!")
                         return { video: {} }
                     }

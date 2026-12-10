@@ -5,11 +5,12 @@ import toast from 'react-hot-toast'
 import { api } from '../api/axios.js'
 import { ThumbsUp, SendHorizontal } from "lucide-react"
 import { timeAgo } from '../utils/DateViewFormat.js'
+import NotFound from './NotFound.jsx'
 
 const WatchPage = () => {
   const location = useLocation()
   const navigate = useNavigate()
-  let { video } = useLoaderData()
+  let { video,notFound } = useLoaderData()
 
   const [liked, setLiked] = useState(video?.liked || false) // liked or not liked state
   const [likes, setLikes] = useState(video?.likes || 0) // Total likes
@@ -23,7 +24,6 @@ const WatchPage = () => {
   const [commentProcess, setCommentProcess] = useState(false)
   const [videoComments, setVideoComments] = useState(video?.comments || [])
 
-  console.log(videoComments)
   let user = useAuthStore(s => s.user)
   let isAuthLoading = useAuthStore(s => s.isAuthLoading)
 
@@ -118,6 +118,10 @@ const WatchPage = () => {
       setCommentProcess(false)
     }
 
+  }
+
+  if(notFound === true){
+    return <NotFound/>
   }
 
   return (
