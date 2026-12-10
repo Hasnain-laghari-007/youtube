@@ -283,6 +283,11 @@ const getVideos = asyncHandler(async (req, res) => {
   const limit = parseInt(req.query.limit) || 10;
   const sortBy = req.query?.sortBy || "createdAt";
   const sortType = req.query?.sortType === "asc" ? 1 : -1;
+  const searchTerm =
+    typeof req.query.search_query === "string"
+      ? req.query.search_query.trim()
+      : "";
+  const searchPattern = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
   let myAggregation = Video.aggregate([
     {
@@ -304,6 +309,19 @@ const getVideos = asyncHandler(async (req, res) => {
         avatar: "$videoOwner.avatar",
       },
     },
+    ...(searchPattern
+      ? [
+          {
+            $match: {
+              $or: [
+                { title: { $regex: searchPattern, $options: "i" } },
+                { description: { $regex: searchPattern, $options: "i" } },
+                { "videoOwner.username": { $regex: searchPattern, $options: "i" } },
+              ],
+            },
+          },
+        ]
+      : []),
     {
       $sort: {
         [sortBy]: sortType,
