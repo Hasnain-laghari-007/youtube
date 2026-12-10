@@ -26,7 +26,7 @@ const VideoCard = ({ video }) => {
 
                     {/* Description */}
                     <p className="videoTitle text-[16px]/[22px] font-medium text-[#f1f1f1] line-clamp-2">
-                        {video?.description}
+                        {video?.title}
                     </p>
 
                     <div className="flex items-center gap-x-2">
