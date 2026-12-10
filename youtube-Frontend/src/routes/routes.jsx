@@ -11,6 +11,7 @@ import { api } from "../api/axios.js";
 import toast from "react-hot-toast";
 import WatchPage from "../pages/WatchPage.jsx";
 import History from "../pages/History.jsx";
+import Search from "../pages/Search.jsx";
 
 const RootLayout = () => {
     return (
@@ -41,6 +42,35 @@ const router = createBrowserRouter([
                                 return { videos: [] }
                             }
                         }
+                    },
+                    {
+                        path: "/results",
+                        element: <Search />,
+                        loader: async ({ request }) => {
+                            const url = new URL(request.url)
+                            const searchQuery = url.searchParams.get("search_query")?.trim() || ""
+                            const page = Math.max(1, Number.parseInt(url.searchParams.get("page") || "1", 10) || 1)
+
+                            if (!searchQuery) {
+                                return { videos: [], searchQuery, totalResults: 0 }
+                            }
+
+                            try {
+                                const response = await api.get("/videos/videoPage", {
+                                    params: { search_query: searchQuery, page, limit: 20 },
+                                })
+                                const result = response.data?.data
+                                return {
+                                    videos: result?.docs || [],
+                                    searchQuery,
+                                    totalResults: result?.totalDocs || 0,
+                                    page: result?.page || page,
+                                    totalPages: result?.totalPages || 1,
+                                }
+                            } catch {
+                                return { videos: [], searchQuery, totalResults: 0, loadError: true }
+                            }
+                        },
                     },
                     {
                         path: "/history",
