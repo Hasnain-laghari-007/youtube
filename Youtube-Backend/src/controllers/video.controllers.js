@@ -179,16 +179,11 @@ const getVideo = asyncHandler(async (req, res) => {
     throw new ApiError("Invalid Id", 400);
   }
 
-  await Video.findByIdAndUpdate(id, {
-    $inc: {
-      views: 1,
-    },
-  });
-
   const video = await Video.aggregate([
     {
       $match: {
         _id: new mongoose.Types.ObjectId(id),
+        isDraft : false
       },
     },
     {
@@ -234,6 +229,13 @@ const getVideo = asyncHandler(async (req, res) => {
   if (!video.length) {
     throw new ApiError("Video not found", 404);
   }
+
+  await Video.findByIdAndUpdate(id, {
+    $inc: {
+      views: 1,
+    },
+  });
+
   if (userId) {
     await User.findByIdAndUpdate(userId, {
       $pull: { watchHistory: video[0]._id },
@@ -264,12 +266,12 @@ const getVideo = asyncHandler(async (req, res) => {
   }
 
   let comments = await Comment.find({
-    video : video[0]._id
+    video: video[0]._id,
   })
-  .sort({createdAt : -1})
-  .populate("user","_id username avatar")
+    .sort({ createdAt: -1 })
+    .populate("user", "_id username avatar");
 
-  video[0].comments = comments
+  video[0].comments = comments;
 
   return res
     .status(200)
@@ -285,7 +287,7 @@ const getVideos = asyncHandler(async (req, res) => {
   let myAggregation = Video.aggregate([
     {
       $match: {
-        title: { $exists: true, $ne: "" },
+        title: { $exists: true, $ne: "" }, isDraft : false
       },
     },
     {
@@ -344,6 +346,7 @@ const userTopVideos = asyncHandler(async (req, res) => {
     {
       $match: {
         owner: new mongoose.Types.ObjectId(userId),
+        isDraft : false
       },
     },
     {
@@ -372,7 +375,7 @@ const getCurrentUserVideos = asyncHandler(async (req, res) => {
     {
       $match: {
         owner: userId,
-        isDraft : false
+        isDraft: false,
       },
     },
     {
