@@ -10,8 +10,29 @@ const Navbar = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false)
+  const queryFromLocation = new URLSearchParams(location.search).get("search_query") ?? ""
+  const [searchDraft, setSearchDraft] = useState(() => ({
+    locationSearch: location.search,
+    value: queryFromLocation,
+  }))
+  const searchQuery = searchDraft.locationSearch === location.search
+    ? searchDraft.value
+    : queryFromLocation
   const user = useAuthStore(s => s.user)
   const isAuthLoading = useAuthStore(s => s.isAuthLoading)
+
+  function handleSearchSubmit(event) {
+    event.preventDefault()
+    const query = searchQuery.trim()
+    if(query === "") return
+    navigate(query ? `/results?search_query=${encodeURIComponent(query)}` : "/results")
+    setSearchDraft({ locationSearch: location.search, value: query })
+    setIsMobileSearchOpen(false)
+  }
+
+  function handleSearchChange(value) {
+    setSearchDraft({ locationSearch: location.search, value })
+  }
 
   function handleClick() {
     if (isAuthLoading) return
@@ -34,9 +55,11 @@ const Navbar = () => {
           >
             <ArrowLeft size={22} />
           </button>
-          <form onSubmit={event => event.preventDefault()} className="flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-full border border-[#484646d0] bg-[#121212]">
+          <form onSubmit={handleSearchSubmit} className="flex h-10 min-w-0 flex-1 items-center overflow-hidden rounded-full border border-[#484646d0] bg-[#121212]">
             <input
               autoFocus
+              value={searchQuery}
+              onChange={event => handleSearchChange(event.target.value)}
               className="h-full min-w-0 flex-1 bg-transparent px-4 text-base text-white outline-none placeholder:text-[#888]"
               type="text"
               aria-label="Search"
@@ -67,8 +90,10 @@ const Navbar = () => {
             </div>
           </div>
 
-          <form onSubmit={event => event.preventDefault()} className="search mx-4 hidden h-10 w-full max-w-146 items-center overflow-hidden rounded-full bg-white text-black dark:border dark:border-[#484646d0] dark:bg-[#121212] dark:text-white sm:flex lg:mx-8">
+          <form onSubmit={handleSearchSubmit} className="search mx-4 hidden h-10 w-full max-w-146 items-center overflow-hidden rounded-full bg-white text-black dark:border dark:border-[#484646d0] dark:bg-[#121212] dark:text-white sm:flex lg:mx-8">
             <input
+              value={searchQuery}
+              onChange={event => handleSearchChange(event.target.value)}
               className="h-full min-w-0 flex-1 bg-transparent pl-4 text-base outline-none placeholder:text-[#888]"
               type="text"
               aria-label="Search"
@@ -77,7 +102,7 @@ const Navbar = () => {
             <button
               type="submit"
               aria-label="Search"
-              className="flex h-full shrink-0 items-center rounded-r-full bg-[#222222] px-5"
+              className="flex h-full shrink-0 items-center rounded-r-full bg-[#222222] hover:bg-[#2f2f2f] px-5 cursor-pointer"
             >
               <Search size={21} />
             </button>
