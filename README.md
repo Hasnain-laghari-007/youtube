@@ -8,7 +8,7 @@ A YouTube-style video platform built with React, Node.js, Express, and MongoDB. 
 - Frontend login, signup, home feed, video upload, personal profile, channel profile, and watch-page playback are implemented.
 - Automatic access-token refresh and route-level authentication redirects are implemented.
 - A draft-video cleanup job runs every six hours and removes drafts older than 24 hours.
-- Viewers can like videos, subscribe to channels, post comments, and revisit their watch history. Global search, sharing, and saving are not implemented yet.
+- Viewers can search published videos by title, description, or channel name, like videos, subscribe to channels, post comments, and revisit their watch history. Sharing and saving are not implemented yet.
 
 ## Tech Stack
 
@@ -56,6 +56,7 @@ A YouTube-style video platform built with React, Node.js, Express, and MongoDB. 
   - JPG, PNG, and WEBP validation;
   - title and thumbnail validation.
 - Home feed loads the first page from the paginated video API.
+- Global search submits from the navbar to a dedicated results page, searches titles, descriptions, and channel names, and supports pagination with loading, error, and no-results states.
 - Personal and public channel profile pages.
 - Watch page with video playback, likes, channel subscriptions, and comment posting and display.
 - Watch History page with a local filter by title, description, or channel.
@@ -194,7 +195,7 @@ Base URL: `/api/v1` | 🔒 = requires authentication (JWT via cookie or `Authori
 
 | Method | Endpoint                      | Description                                                                         |
 | ------ | ----------------------------- | ----------------------------------------------------------------------------------- |
-| GET    | `/videoPage`                  | Paginated video feed (`page`, `limit`, `sortBy`, `sortType`)                        |
+| GET    | `/videoPage`                  | Paginated video feed (`page`, `limit`, `sortBy`, `sortType`); optionally filter with `search_query` to search video titles, descriptions, and channel usernames (case-insensitive) |
 | POST   | `/upload-video` 🔒            | **Step 1:** upload the video file and create a draft (multipart: `Video`)           |
 | PATCH  | `/video/:id` 🔒               | **Step 2:** publish the draft (multipart: `Thumbnail`, plus `title`, `description`) |
 | GET    | `/video/:id`               | Get a video and its comments. Authentication is optional; signed-in requests also update watch history. |
@@ -242,12 +243,11 @@ Example successful API response:
 ### Portfolio demo priorities
 
 - [ ] Block direct watch access to drafts and hide or clearly label drafts on the personal profile. Home and public channel lists already filter drafts.
-- [ ] Connect navbar search to an API and results page for published videos. History search only filters previously watched videos.
 - [ ] Show titles instead of descriptions on Home cards and add a Load More control.
 - [ ] Add visible logout, put the personal profile in the main layout, and add controls to edit video metadata and delete owned videos.
 - [ ] Add a copy-link share action and replace or hide placeholder suggestions and the inactive Save button.
 - [ ] Seed a live demo with sample videos and channels. Verify guest browsing, searching, and playback on mobile.
-- [ ] Check that guests cannot watch drafts, users cannot edit or delete videos they do not own, and published videos appear in search.
+- [ ] Check that guests cannot watch drafts and users cannot edit or delete videos they do not own.
 
 ### Later improvements
 
@@ -260,6 +260,10 @@ Example successful API response:
 - Never commit your `.env` files (backend and frontend). They are already listed in `.gitignore`.
 - Never share a zip/archive of the project that includes your `.env` files. If one was shared, rotate the MongoDB, Cloudinary, and JWT secrets.
 - Use strong, unique secrets for `ACCESS_TOKEN_SECRET` and `REFRESH_TOKEN_SECRET`.
+
+## Keeping This Guide Current
+
+When changing a feature, API contract, setup requirement, environment variable, or project structure, update the corresponding README section in the same change. Remove or revise roadmap items when they are implemented, and never add real credentials or secrets to this file.
 
 ## 👤 Author
 
