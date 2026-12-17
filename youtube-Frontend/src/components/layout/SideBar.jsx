@@ -1,18 +1,21 @@
 import { House, Play, TvMinimalPlay, CircleUser, History } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
+import Logout from '../common/Logout.jsx';
+import { useAuthStore } from '../../store/useAuthStore.js';
 
 const sideBarItems = [
   { id: 1, name: "Home", icon: <House />, path: "/" },
   { id: 2, name: "Shorts", icon: <Play />, path: null },
   { id: 3, name: "Subscriptions", icon: <TvMinimalPlay />, path: null },
-  { id: 4, name: "You", icon: <CircleUser />, path: "/profile" },
   { id: 5, name: "History", icon: <History />, path: "/history" },
+  { id: 4, name: "You", icon: <CircleUser />, path: "/profile" },
 ];
 
 const itemClass =
   "px-1 py-4 flex flex-col items-center space-y-2 rounded-lg duration-150 hover:bg-[#272727] cursor-pointer";
 
 const SideBar = () => {
+  let user = useAuthStore(s => s.user)
   return (
     <ul className="sideBar h-full hidden sm:inline-block pl-1 pr-5 pt-4">
       {sideBarItems.map((item) => (
@@ -36,6 +39,9 @@ const SideBar = () => {
           )}
         </li>
       ))}
+      {
+        user && <Logout/>
+      }
     </ul>
   );
 };
