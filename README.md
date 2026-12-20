@@ -25,7 +25,7 @@ A YouTube-style video platform built with React, Node.js, Express, and MongoDB. 
 
 ### Backend
 
-- Register, login, logout, refresh access tokens, and password changes.
+- Register, login, logout (clears `accessToken` and `refreshToken` httpOnly cookies), refresh access tokens, and password changes.
 - Update account details and profile images; delete old avatar/cover assets from Cloudinary.
 - Delete accounts and fetch the current authenticated user.
 - Fetch channel details, subscriber counts, videos, and subscription state.
@@ -44,6 +44,7 @@ A YouTube-style video platform built with React, Node.js, Express, and MongoDB. 
 
 - Responsive navbar, collapsible sidebar, mobile sidebar, and router setup.
 - Login and signup forms with validation and toast notifications.
+- Visible logout button in the navbar; clears authenticated user state and redirects to login.
 - Automatic initialization and restoration of authenticated user state.
 - Axios cookie support and automatic 401 access-token refresh.
 - Login redirect back to the requested page after authentication.
@@ -181,7 +182,7 @@ Base URL: `/api/v1` | 🔒 = requires authentication (JWT via cookie or `Authori
 | POST   | `/register-user`          | Register (multipart: `avatar` (required), `coverImage`, plus `username`, `email`, `password`, `fullName`) |
 | POST   | `/login`                  | Login with JSON fields `UsernameOrEmail` and `password` |
 | POST   | `/refresh-access-token`   | Get a new access token (uses the refresh token cookie or body)                                            |
-| POST   | `/logout` 🔒              | Logout                                                                                                    |
+| POST   | `/logout` 🔒              | Logs out the user by clearing `accessToken` and `refreshToken` httpOnly cookies and terminating the session. |
 | GET    | `/current-user` 🔒        | Get logged-in user                                                                                        |
 | PATCH  | `/update-user-details` 🔒 | Update `fullName`, `username`, or `email`                                                                 |
 | PATCH  | `/change-password` 🔒     | Change password (`oldPassword`, `newPassword`)                                                            |
@@ -244,7 +245,7 @@ Example successful API response:
 
 - [ ] Block direct watch access to drafts and hide or clearly label drafts on the personal profile. Home and public channel lists already filter drafts.
 - [ ] Show titles instead of descriptions on Home cards and add a Load More control.
-- [ ] Add visible logout, put the personal profile in the main layout, and add controls to edit video metadata and delete owned videos.
+- [ ] Put the personal profile in the main layout, and add controls to edit video metadata and delete owned videos.
 - [ ] Add a copy-link share action and replace or hide placeholder suggestions and the inactive Save button.
 - [ ] Seed a live demo with sample videos and channels. Verify guest browsing, searching, and playback on mobile.
 - [ ] Check that guests cannot watch drafts and users cannot edit or delete videos they do not own.
@@ -260,6 +261,7 @@ Example successful API response:
 - Never commit your `.env` files (backend and frontend). They are already listed in `.gitignore`.
 - Never share a zip/archive of the project that includes your `.env` files. If one was shared, rotate the MongoDB, Cloudinary, and JWT secrets.
 - Use strong, unique secrets for `ACCESS_TOKEN_SECRET` and `REFRESH_TOKEN_SECRET`.
+- Logging out clears the `accessToken` and `refreshToken` httpOnly cookies, fully terminating the user session.
 
 ## Keeping This Guide Current
 
