@@ -27,11 +27,10 @@ const router = createBrowserRouter([
         element: <RootLayout />,
         children: [
             {
-                path: "/",
                 element: <Layout />,
                 children: [
                     {
-                        path: "/",
+                        index: true,
                         element: <Home />,
                         loader: async () => {
                             try {
@@ -87,7 +86,55 @@ const router = createBrowserRouter([
                                 return { history: [], loadError: true }
                             }
                         }
-                    }
+                    },
+                    // Video Upload Page Route
+                    {
+                        path: "/upload-video",
+                        element: <VideoUpload />,
+                        loader: async () => {
+                            try {
+                                await api.get("/users/current-user")
+                                return null
+                            } catch (error) {
+                                if (error.response?.status === 401) {
+                                    return redirect("/login")
+                                }
+                                toast.error(error.response?.data?.message || "Something went wrong!")
+                                return null
+                            }
+                        }
+                    },
+                    // My Profile Page Route
+                    {
+                        path: "/profile",
+                        element: <Profile />,
+                        loader: async () => {
+                            try {
+                                const [Data, Videos] = await Promise.all([api.get("/users/current-user"), api.get("/videos/get-current-user-videos")])
+                                return { currentUser: Data.data?.data, userVideos: Videos.data.data }
+                            } catch (error) {
+                                if (error.response?.status === 401) {
+                                    return redirect("/login")
+                                }
+                                toast.error(error.response?.data?.message || "Something went wrong!");
+                                return { currentUser: null, userVideos: [] };
+                            }
+                        }
+                    },
+                    // User Profile Page Route
+                    {
+                        path: "/user/:username",
+                        element: <UserProfile />,
+                        loader: async ({ params }) => {
+                            try {
+                                const res = await api.get(`/users/channel/${params.username}`)
+                                return { user: res.data.data }
+                            } catch (error) {
+                                toast.error(error.response?.data?.message || "Something went wrong!")
+                                return { user: {} }
+                            }
+                        }
+                    },
                 ]
             },
             // login Page Route
@@ -108,73 +155,27 @@ const router = createBrowserRouter([
                 path: "/signup",
                 element: <SignUp />
             },
-            // Video Upload Page Route
             {
-                path: "/upload-video",
-                element: <VideoUpload />,
-                loader: async () => {
-                    try {
-                        await api.get("/users/current-user")
-                        return null
-                    } catch (error) {
-                        if (error.response?.status === 401) {
-                            return redirect("/login")
+                element: <Layout showSidebar={false} />,
+                children: [
+                    // Watch Page Route
+                    {
+                        path: "/watch/:id",
+                        element: <WatchPage />,
+                        loader: async ({ params }) => {
+                            try {
+                                let response = await api.get(`/videos/video/${params.id}`)
+                                return { video: response.data?.data }
+                            } catch (error) {
+                                if(error.response?.status === 404){
+                                    return {video : {} , notFound : true }
+                                }
+                                toast.error(error.response?.data?.message || "Something went wrong!")
+                                return { video: {} }
+                            }
                         }
-                        toast.error(error.response?.data?.message || "Something went wrong!")
-                        return null
                     }
-                }
-            }
-            ,
-            // My Profile Profile Page Route
-            {
-                path: "/profile",
-                element: <Profile />,
-                loader: async () => {
-                    try {
-                        const [Data, Videos] = await Promise.all([api.get("/users/current-user"), api.get("/videos/get-current-user-videos")])
-
-                        return { currentUser: Data.data?.data, userVideos: Videos.data.data }
-
-                    } catch (error) {
-                        if (error.response?.status === 401) {
-                            return redirect("/login")
-                        }
-                        toast.error(error.response?.data?.message || "Something went wrong!");
-                        return { currentUser: null, userVideos: [] };
-                    }
-                }
-            },
-            // User Profile Page Route
-            {
-                path: "/user/:username",
-                element: <UserProfile />,
-                loader: async ({ params }) => {
-                    try {
-                        const res = await api.get(`/users/channel/${params.username}`)
-                        return { user: res.data.data }
-                    } catch (error) {
-                        toast.error(error.response?.data?.message || "Something went wrong!")
-                        return { user: {} }
-                    }
-                }
-            },
-            // Watch Page Route
-            {
-                path: "/watch/:id",
-                element: <WatchPage />,
-                loader: async ({ params }) => {
-                    try {
-                        let response = await api.get(`/videos/video/${params.id}`)
-                        return { video: response.data?.data }
-                    } catch (error) {
-                        if(error.response?.status === 404){
-                            return {video : {} , notFound : true }
-                        }
-                        toast.error(error.response?.data?.message || "Something went wrong!")
-                        return { video: {} }
-                    }
-                }
+                ]
             }
         ]
     }
