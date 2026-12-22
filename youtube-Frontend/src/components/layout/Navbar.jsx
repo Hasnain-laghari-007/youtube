@@ -5,7 +5,7 @@ import { sideBarContext } from '../../context/SideBarContext.jsx'
 import { useAuthStore } from "../../store/useAuthStore.js"
 import { useNavigate, useLocation } from 'react-router-dom'
 
-const Navbar = () => {
+const Navbar = ({ showMenu = true }) => {
   const { setIsOpen } = useContext(sideBarContext)
   const navigate = useNavigate()
   const location = useLocation()
@@ -77,14 +77,14 @@ const Navbar = () => {
       ) : (
         <>
           <div className="leftPart flex shrink-0 items-center gap-1 sm:gap-3">
-            <button
+            {showMenu && <button
               type="button"
               aria-label="Toggle menu"
               onClick={() => setIsOpen(prev => !prev)}
               className="rounded-full p-2 transition-colors hover:bg-[#3F3F3F]"
             >
               <Menu size={23} />
-            </button>
+            </button>}
             <div className="h-9 w-20 sm:h-10 sm:w-24">
               <img className="h-full w-full object-contain" src={youtubeHome} alt="YouTube home" />
             </div>
