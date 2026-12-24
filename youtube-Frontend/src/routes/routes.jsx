@@ -34,8 +34,9 @@ const router = createBrowserRouter([
                         element: <Home />,
                         loader: async () => {
                             try {
-                                const response = await api.get("/videos/videoPage")
-                                return { videos: response.data.data.docs }
+                                const response = await api.get("/videos/videoPage", { params: { page: 1, limit: 6 } })
+                                const { docs : videos, page, totalPages } = response.data?.data
+                                return { videos, page, totalPages }
                             } catch (error) {
                                 toast.error(error.response?.data?.message || "Something went wrong!")
                                 return { videos: [] }
@@ -167,8 +168,8 @@ const router = createBrowserRouter([
                                 let response = await api.get(`/videos/video/${params.id}`)
                                 return { video: response.data?.data }
                             } catch (error) {
-                                if(error.response?.status === 404){
-                                    return {video : {} , notFound : true }
+                                if (error.response?.status === 404) {
+                                    return { video: {}, notFound: true }
                                 }
                                 toast.error(error.response?.data?.message || "Something went wrong!")
                                 return { video: {} }
