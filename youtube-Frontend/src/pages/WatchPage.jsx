@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { useLoaderData, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../store/useAuthStore.js'
@@ -10,9 +10,13 @@ import NotFound from './NotFound.jsx'
 import SuggestedVideoSkeletion from '../components/common/SuggestedVideoSkeletion.jsx'
 
 const WatchPage = () => {
+  const { video, notFound } = useLoaderData()
+  return <WatchVideo key={video?._id} video={video} notFound={notFound} />
+}
+
+const WatchVideo = ({ video, notFound }) => {
   const location = useLocation()
   const navigate = useNavigate()
-  let { video, notFound } = useLoaderData()
 
   const [liked, setLiked] = useState(video?.liked || false) // liked or not liked state
   const [likes, setLikes] = useState(video?.likes || 0) // Total likes
@@ -24,7 +28,13 @@ const WatchPage = () => {
 
   const [commentInput, setCommentInput] = useState("") // Comment local state
   const [commentProcess, setCommentProcess] = useState(false)
-  const [videoComments, setVideoComments] = useState(video?.comments || [])
+  const [videoComments, setVideoComments] = useState([])
+  const [commentTotal, setCommentTotal] = useState(null)
+  const [commentCursor, setCommentCursor] = useState(undefined)
+  const [commentsLoading, setCommentsLoading] = useState(false)
+  const [commentsFailed, setCommentsFailed] = useState(false)
+  const commentsEndRef = useRef(null)
+  const commentsRequestRef = useRef(false)
 
   const [suggestedVideos, setSuggestedVideos] = useState([])
   const [suggestedVideosLoading, setSuggestedVideosLoading] = useState(false)
@@ -100,7 +110,6 @@ const WatchPage = () => {
     if (commentInput === "") return
 
     setCommentProcess(true)
-    const prevComments = [...videoComments] // previous comments
 
     try {
       let res = await api.post(`/comments/comment`,
@@ -111,14 +120,13 @@ const WatchPage = () => {
           }
         })
 
-      setVideoComments([
-        { _id: res.data?.data?._id, content: commentInput, user: { _id: user?._id, username: user?.username, avatar: user?.avatar } }
-        , ...prevComments])
+      const comment = { ...res.data.data, user: { _id: user?._id, username: user?.username, avatar: user?.avatar } }
+      setVideoComments(prev => [comment, ...prev.filter(item => item._id !== comment._id)])
+      setCommentTotal(total => total === null ? null : total + 1)
       setCommentInput("")
     } catch (error) {
 
       toast.error(error.response?.data?.message || "Something went wrong")
-      setVideoComments([...prevComments])
 
     }
 
@@ -133,6 +141,45 @@ const WatchPage = () => {
   }, [])
 
   const scrollContainerRef = useOutletContext()
+
+  async function loadComments() {
+    if (!video?._id || commentCursor === null || commentsRequestRef.current) return
+
+    commentsRequestRef.current = true
+    setCommentsLoading(true)
+    setCommentsFailed(false)
+    try {
+      const response = await api.get(`/comments/video/${video._id}`, {
+        params: { before: commentCursor },
+      })
+      const { comments, total, nextCursor } = response.data.data
+      setVideoComments(prev => {
+        const existingIds = new Set(prev.map(comment => comment._id))
+        return [...prev, ...comments.filter(comment => !existingIds.has(comment._id))]
+      })
+      if (total !== null) setCommentTotal(total)
+      setCommentCursor(nextCursor)
+    } catch {
+      setCommentsFailed(true)
+    } finally {
+      commentsRequestRef.current = false
+      setCommentsLoading(false)
+    }
+  }
+
+  const onCommentsVisible = useEffectEvent(() => { void loadComments() })
+
+  useEffect(() => {
+    const end = commentsEndRef.current
+    const container = scrollContainerRef?.current
+    if (!end || !container || commentCursor === null || commentsFailed) return
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) onCommentsVisible()
+    }, { root: container, rootMargin: '0px 0px 240px 0px' })
+    observer.observe(end)
+    return () => observer.disconnect()
+  }, [scrollContainerRef, commentCursor, commentsFailed])
 
   useEffect(() => {
     const container = scrollContainerRef?.current
@@ -270,7 +317,7 @@ const WatchPage = () => {
           {/* Comments */}
           <section className="mt-8">
             <h2 className="text-xl font-semibold leading-7 tracking-tight">
-              {videoComments?.length ?? 0} Comments
+              {commentTotal === null ? 'Comments' : `${commentTotal} Comments`}
             </h2>
 
             <div className="relative mt-7 flex items-start gap-4">
@@ -292,7 +339,7 @@ const WatchPage = () => {
             </div>
 
             <div className="mt-8 space-y-7">
-              {(videoComments).map((c) => (
+              {videoComments.map((c) => (
                 <div key={c._id} className="flex items-start gap-4">
                   <img src={c.user?.avatar} className="h-10 w-10 shrink-0 rounded-full bg-[#272727] object-cover" />
                   <div className="min-w-0 flex-1">
@@ -307,6 +354,13 @@ const WatchPage = () => {
                 </div>
               ))}
             </div>
+            {commentsLoading && <p role="status" className="mt-6 text-sm text-[#aaaaaa]">Loading comments…</p>}
+            {commentsFailed && (
+              <button type="button" onClick={loadComments} className="mt-6 rounded-full border border-[#3f3f3f] px-4 py-2 text-sm hover:bg-[#272727]">
+                Retry loading comments
+              </button>
+            )}
+            {commentCursor !== null && <div ref={commentsEndRef} className="h-px" aria-hidden="true" />}
           </section>
         </div>
 

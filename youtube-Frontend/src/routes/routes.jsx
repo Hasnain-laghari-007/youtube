@@ -165,7 +165,9 @@ const router = createBrowserRouter([
                         element: <WatchPage />,
                         loader: async ({ params }) => {
                             try {
-                                let response = await api.get(`/videos/video/${params.id}`)
+                                let response = await api.get(`/videos/video/${params.id}`, {
+                                    params: { includeComments: false }
+                                })
                                 return { video: response.data?.data }
                             } catch (error) {
                                 if (error.response?.status === 404) {
