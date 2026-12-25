@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import { useLoaderData, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuthStore } from '../store/useAuthStore.js'
 import toast from 'react-hot-toast'
@@ -6,11 +7,12 @@ import { api } from '../api/axios.js'
 import { ThumbsUp, SendHorizontal } from "lucide-react"
 import { timeAgo } from '../utils/DateViewFormat.js'
 import NotFound from './NotFound.jsx'
+import SuggestedVideoSkeletion from '../components/common/SuggestedVideoSkeletion.jsx'
 
 const WatchPage = () => {
   const location = useLocation()
   const navigate = useNavigate()
-  let { video,notFound } = useLoaderData()
+  let { video, notFound } = useLoaderData()
 
   const [liked, setLiked] = useState(video?.liked || false) // liked or not liked state
   const [likes, setLikes] = useState(video?.likes || 0) // Total likes
@@ -23,6 +25,12 @@ const WatchPage = () => {
   const [commentInput, setCommentInput] = useState("") // Comment local state
   const [commentProcess, setCommentProcess] = useState(false)
   const [videoComments, setVideoComments] = useState(video?.comments || [])
+
+  const [suggestedVideos, setSuggestedVideos] = useState([])
+  const [suggestedVideosLoading, setSuggestedVideosLoading] = useState(false)
+  const [suggestedVideosPage, setSuggestedVideosPage] = useState(0)
+  const [totalPages, setTotalPages] = useState(null)
+
 
   let user = useAuthStore(s => s.user)
   let isAuthLoading = useAuthStore(s => s.isAuthLoading)
@@ -99,14 +107,14 @@ const WatchPage = () => {
         {
           comment: {
             content: commentInput,
-            videoId : video?._id
+            videoId: video?._id
           }
         })
 
       setVideoComments([
-        { _id : res.data?.data?._id,content: commentInput, user: { _id: user?._id, username: user?.username, avatar: user?.avatar } }
+        { _id: res.data?.data?._id, content: commentInput, user: { _id: user?._id, username: user?.username, avatar: user?.avatar } }
         , ...prevComments])
-        setCommentInput("")
+      setCommentInput("")
     } catch (error) {
 
       toast.error(error.response?.data?.message || "Something went wrong")
@@ -120,9 +128,52 @@ const WatchPage = () => {
 
   }
 
-  if(notFound === true){
-    return <NotFound/>
+  useEffect(() => {
+    load_Suggested_Videos()
+  }, [])
+
+  const scrollContainerRef = useOutletContext()
+
+  useEffect(() => {
+    const container = scrollContainerRef?.current
+    if (!container || notFound) return
+
+    const onScroll = (event) => handleScroll(event)
+    container.addEventListener('scroll', onScroll, { passive: true })
+    return () => container.removeEventListener('scroll', onScroll)
+  }, [scrollContainerRef, notFound])
+
+  async function load_Suggested_Videos() {
+    if ((totalPages !== null && suggestedVideosPage >= totalPages) || suggestedVideosLoading) return
+
+    setSuggestedVideosLoading(true)
+    try {
+      let res = await api.get("/videos/videoPage", { params: { page: suggestedVideosPage + 1, limit: 10 } })
+      const { docs, page: loadedPage, totalPages } = res.data?.data
+      setSuggestedVideos(prev => [...prev, ...docs])
+      setSuggestedVideosPage(loadedPage)
+      setTotalPages(totalPages)
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Some went wrong while fetching suggested videos")
+    }
+    finally {
+      setSuggestedVideosLoading(false)
+    }
   }
+
+  const handleScroll = useEffectEvent((event) => {
+    const {scrollTop , scrollHeight , clientHeight} = event.currentTarget
+    const distanceFromBottom = scrollHeight - scrollTop - clientHeight
+    if(distanceFromBottom <= 400) {
+      load_Suggested_Videos()
+    }
+  })
+
+  if (notFound === true) {
+    return <NotFound />
+  }
+
+
 
   return (
     <div className="min-h-screen bg-[#0f0f0f] text-[#f1f1f1]">
@@ -232,7 +283,7 @@ const WatchPage = () => {
                 className="w-full border-b border-[#3f3f3f] bg-transparent pb-2.5 pr-12 text-sm leading-5 text-[#f1f1f1] outline-none placeholder:text-[#aaaaaa] transition-colors focus:border-white"
               />
               <button
-                disabled = {commentProcess}
+                disabled={commentProcess}
                 className="absolute bottom-1 right-0 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#aaaaaa] transition-colors hover:bg-[#272727] hover:text-white focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={handleComment}
                 type="button">
@@ -261,19 +312,24 @@ const WatchPage = () => {
 
         {/* ---------- Right: suggested videos ---------- */}
         <aside className="w-full shrink-0 lg:w-97.5 lg:ml-1 mt-6 lg:-mt-2">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="flex flex-col lg:flex-row gap-2 cursor-pointer group">
-                <div className="flex-1 aspect-video rounded-lg bg-[#272727] " />
-                <div>
-                  <p className="line-clamp-2 text-sm font-medium leading-5">
-                    Suggested video title {i}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-2.5">
+            {suggestedVideos.map((video) => (
+              <div key={video?._id} className="flex min-w-0 flex-col items-start gap-2 lg:flex-row">
+                <img src={video?.thumbnail} className="aspect-video w-full shrink-0 rounded-lg bg-[#272727] object-cover lg:w-1/2" />
+                <div className="min-w-0 w-full lg:flex-1">
+                  <p className="line-clamp-2 wrap-break-word text-sm font-semibold leading-5">
+                    {video?.title}
                   </p>
-                  <p className="mt-1 text-xs text-[#aaaaaa]">Channel name</p>
-                  <p className="text-xs text-[#aaaaaa]">1K views</p>
+                  <p className="mt-1 truncate text-xs leading-4.5 text-[#aaaaaa]">{video?.username}</p>
+                  <p className="text-xs leading-4.5 text-[#aaaaaa]">{video.views}</p>
                 </div>
               </div>
             ))}
+            {
+              suggestedVideosLoading && Array.from({ length: 4 }).map((_, index) => (
+                <SuggestedVideoSkeletion key={index} />
+              ))
+            }
           </div>
         </aside>
       </div>
