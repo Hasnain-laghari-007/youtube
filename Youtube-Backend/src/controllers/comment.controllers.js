@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 import { Comment } from "../models/comment.model.js";
+import { Video } from "../models/video.model.js";
 import { asyncHandler,ApiError,ApiResponse } from "../utils/index.js";
 
 const createComment = asyncHandler(async(req,res) => {
@@ -29,4 +30,35 @@ const createComment = asyncHandler(async(req,res) => {
         new ApiResponse("Comment posted successfully!",commentDoc,200)
     )
 })
-export {createComment}
+const getVideoComments = asyncHandler(async (req, res) => {
+    const { videoId } = req.params;
+    const { before } = req.query;
+    if (!mongoose.isObjectIdOrHexString(videoId) ||
+        (before !== undefined && !mongoose.isObjectIdOrHexString(before))) {
+        throw new ApiError("Invalid video or comment ID", 400);
+    }
+    if (!(await Video.exists({ _id: videoId, isDraft: false }))) {
+        throw new ApiError("Video not found", 404);
+    }
+
+    const pageSize = 20;
+    const filter = { video: videoId };
+    const [comments, total] = await Promise.all([
+        Comment.find(before ? { ...filter, _id: { $lt: before } } : filter)
+            .sort({ _id: -1 })
+            .limit(pageSize + 1)
+            .populate("user", "_id username avatar")
+            .lean(),
+        before ? null : Comment.countDocuments(filter),
+    ]);
+    const hasMore = comments.length > pageSize;
+    if (hasMore) comments.pop();
+
+    return res.json(new ApiResponse("Comments fetched", {
+        comments,
+        total,
+        nextCursor: hasMore ? comments.at(-1)._id : null,
+    }, 200));
+});
+
+export {createComment, getVideoComments}

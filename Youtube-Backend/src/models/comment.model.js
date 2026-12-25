@@ -18,4 +18,6 @@ const commentSchema = new mongoose.Schema({
     }
 },{timestamps : true})
 
+commentSchema.index({ video: 1, _id: -1 })
+
 export const Comment = mongoose.model("Comment",commentSchema)

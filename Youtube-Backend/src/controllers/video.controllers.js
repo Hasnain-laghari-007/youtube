@@ -265,13 +265,11 @@ const getVideo = asyncHandler(async (req, res) => {
     video[0].channelSubscribed = false;
   }
 
-  let comments = await Comment.find({
-    video: video[0]._id,
-  })
-    .sort({ createdAt: -1 })
-    .populate("user", "_id username avatar");
-
-  video[0].comments = comments;
+  if (req.query.includeComments !== "false") {
+    video[0].comments = await Comment.find({ video: video[0]._id })
+      .sort({ createdAt: -1 })
+      .populate("user", "_id username avatar");
+  }
 
   return res
     .status(200)
