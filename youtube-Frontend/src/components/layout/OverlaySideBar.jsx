@@ -57,7 +57,7 @@ const OverlaySideBar = () => {
                 if (e.target === e.currentTarget) setIsOpen(false)
             }
             }>
-            <div className={`slidingSideBar flex flex-col h-full w-[20%] bg-[#0F0F0F] px-5 overflow-auto ${isOpen ? 'translate-x-0' : '-translate-x-100'} transition-transform duration-150`}>
+            <div className={`slidingSideBar flex flex-col h-full sm:w-[20%] w-[60%] bg-[#0F0F0F] px-5 overflow-auto ${isOpen ? 'translate-x-0' : '-translate-x-100'} transition-transform duration-150`}>
 
                 <div className="Logo flex h-12 mt-4 ">
                     <button className="cursor-pointer" onClick={() => setIsOpen(prev => !prev)}>
