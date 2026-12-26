@@ -38,6 +38,7 @@ const WatchVideo = ({ video, notFound }) => {
 
   const [suggestedVideos, setSuggestedVideos] = useState([])
   const [suggestedVideosLoading, setSuggestedVideosLoading] = useState(false)
+  const suggestedVideosRequestRef = useRef(false)
   const [suggestedVideosPage, setSuggestedVideosPage] = useState(0)
   const [totalPages, setTotalPages] = useState(null)
 
@@ -136,8 +137,10 @@ const WatchVideo = ({ video, notFound }) => {
 
   }
 
+  const loadInitialSuggestions = useEffectEvent(() => { void load_Suggested_Videos() })
+
   useEffect(() => {
-    load_Suggested_Videos()
+    loadInitialSuggestions()
   }, [])
 
   const scrollContainerRef = useOutletContext()
@@ -191,19 +194,24 @@ const WatchVideo = ({ video, notFound }) => {
   }, [scrollContainerRef, notFound])
 
   async function load_Suggested_Videos() {
-    if ((totalPages !== null && suggestedVideosPage >= totalPages) || suggestedVideosLoading) return
+    if ((totalPages !== null && suggestedVideosPage >= totalPages) || suggestedVideosRequestRef.current) return
 
+    suggestedVideosRequestRef.current = true
     setSuggestedVideosLoading(true)
     try {
       let res = await api.get("/videos/videoPage", { params: { page: suggestedVideosPage + 1, limit: 10 } })
       const { docs, page: loadedPage, totalPages } = res.data?.data
-      setSuggestedVideos(prev => [...prev, ...docs])
+      setSuggestedVideos(prev => {
+        const videosById = new Map([...prev, ...docs].map(video => [video._id, video]))
+        return [...videosById.values()]
+      })
       setSuggestedVideosPage(loadedPage)
       setTotalPages(totalPages)
     } catch (error) {
       toast.error(error.response?.data?.message || "Some went wrong while fetching suggested videos")
     }
     finally {
+      suggestedVideosRequestRef.current = false
       setSuggestedVideosLoading(false)
     }
   }
@@ -368,7 +376,7 @@ const WatchVideo = ({ video, notFound }) => {
         <aside className="w-full shrink-0 lg:w-97.5 lg:ml-1 mt-6 lg:-mt-2">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 lg:gap-2.5">
             {suggestedVideos.map((video) => (
-              <div key={video?._id} className="flex min-w-0 flex-col items-start gap-2 lg:flex-row">
+              <Link to={`/watch/${video?._id}`} key={video?._id} className="flex min-w-0 flex-col items-start gap-2 lg:flex-row">
                 <img src={video?.thumbnail} className="aspect-video w-full shrink-0 rounded-lg bg-[#272727] object-cover lg:w-1/2" />
                 <div className="min-w-0 w-full lg:flex-1">
                   <p className="line-clamp-2 wrap-break-word text-sm font-semibold leading-5">
@@ -377,7 +385,7 @@ const WatchVideo = ({ video, notFound }) => {
                   <p className="mt-1 truncate text-xs leading-4.5 text-[#aaaaaa]">{video?.username}</p>
                   <p className="text-xs leading-4.5 text-[#aaaaaa]">{video.views}</p>
                 </div>
-              </div>
+              </Link>
             ))}
             {
               suggestedVideosLoading && Array.from({ length: 4 }).map((_, index) => (
