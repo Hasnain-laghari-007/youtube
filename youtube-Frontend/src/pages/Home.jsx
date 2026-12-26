@@ -40,7 +40,7 @@ const Home = () => {
   }
 
   return (
-    <div onScroll={handleScroll} className="h-full w-full overflow-x-hidden overflow-y-auto  py-10 sm:px-10  grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-x-4 gap-y-10">
+    <div onScroll={handleScroll} className="h-full w-full overflow-x-hidden overflow-y-auto  py-10 sm:px-10  grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-x-4 gap-y-10 content-start">
       {
         videos.map((video) => (
           <Link key={video._id} to={`/watch/${video._id}`}>
