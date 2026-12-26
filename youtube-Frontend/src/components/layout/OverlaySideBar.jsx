@@ -1,4 +1,4 @@
-import { House, Play, Bell, CircleUser, RotateCcw, Menu, Clock, ThumbsUp, ArrowDownToLine } from "lucide-react"
+import { House, Play, Bell, CircleUser, History, Menu, Clock, ThumbsUp, ArrowDownToLine } from "lucide-react"
 import { useContext } from "react"
 import { sideBarContext } from "../../context/SideBarContext.jsx"
 import logoImg from "../../assets/youtube-logo-icon.jpg"
@@ -24,7 +24,7 @@ const OverlaySideBar = () => {
             Name: "Your channel"
         },
         {
-            icon: <RotateCcw />,
+            icon: <History />,
             Name: "History",
             path: "/history"
         },
