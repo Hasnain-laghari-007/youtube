@@ -1,14 +1,14 @@
-import { House, Play, TvMinimalPlay, CircleUser, History } from 'lucide-react';
+import { House, Play, TvMinimalPlay, History } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import Logout from '../common/Logout.jsx';
 import { useAuthStore } from '../../store/useAuthStore.js';
+import defaultAvatar from '../../assets/avatar.png';
 
 const sideBarItems = [
   { id: 1, name: "Home", icon: <House />, path: "/" },
   { id: 2, name: "Shorts", icon: <Play />, path: null },
   { id: 3, name: "Subscriptions", icon: <TvMinimalPlay />, path: null },
   { id: 5, name: "History", icon: <History />, path: "/history" },
-  { id: 4, name: "You", icon: <CircleUser />, path: "/profile" },
 ];
 
 const itemClass =
@@ -16,9 +16,15 @@ const itemClass =
 
 const SideBar = () => {
   let user = useAuthStore(s => s.user)
+  const items = user ? [...sideBarItems, {
+    id: 4,
+    name: "You",
+    icon: <img src={user.avatar || defaultAvatar} alt="" className="size-6 rounded-full object-cover" />,
+    path: "/profile",
+  }] : sideBarItems;
   return (
     <ul className="sideBar h-full hidden sm:inline-block pl-1 pr-5 pt-4">
-      {sideBarItems.map((item) => (
+      {items.map((item) => (
         <li key={item.id}>
           {item.path ? (
             <NavLink

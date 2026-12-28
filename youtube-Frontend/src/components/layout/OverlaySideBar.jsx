@@ -1,11 +1,14 @@
-import { House, Play, Bell, CircleUser, History, Menu, Clock, ThumbsUp, ArrowDownToLine } from "lucide-react"
+import { House, Play, Bell, History, Menu, Clock, ThumbsUp, ArrowDownToLine } from "lucide-react"
 import { useContext } from "react"
 import { sideBarContext } from "../../context/SideBarContext.jsx"
 import logoImg from "../../assets/youtube-logo-icon.jpg"
 import { Link } from "react-router-dom"
+import { useAuthStore } from "../../store/useAuthStore.js"
+import defaultAvatar from "../../assets/avatar.png"
 
 const OverlaySideBar = () => {
     let { isOpen, setIsOpen } = useContext(sideBarContext)
+    const user = useAuthStore(s => s.user)
     const items = [
         {
             icon: <House />,
@@ -19,10 +22,11 @@ const OverlaySideBar = () => {
             icon: <Bell />,
             Name: "Subscriptions"
         },
-        {
-            icon: <CircleUser />,
-            Name: "Your channel"
-        },
+        ...(user ? [{
+            icon: <img src={user.avatar || defaultAvatar} alt="" className="size-6 shrink-0 rounded-full object-cover" />,
+            Name: "Your channel",
+            path: "/profile"
+        }] : []),
         {
             icon: <History />,
             Name: "History",
