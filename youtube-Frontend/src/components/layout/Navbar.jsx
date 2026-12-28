@@ -3,7 +3,7 @@ import youtubeHome from "../../assets/youtube-logo-icon.jpg"
 import { useContext, useState } from 'react'
 import { sideBarContext } from '../../context/SideBarContext.jsx'
 import { useAuthStore } from "../../store/useAuthStore.js"
-import { useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 
 const Navbar = ({ showMenu = true }) => {
   const { setIsOpen } = useContext(sideBarContext)
@@ -85,9 +85,9 @@ const Navbar = ({ showMenu = true }) => {
             >
               <Menu size={23} />
             </button>}
-            <div className="h-9 w-20 sm:h-10 sm:w-24">
+            <Link to="/" className="h-9 w-20 sm:h-10 sm:w-24">
               <img className="h-full w-full object-contain" src={youtubeHome} alt="YouTube home" />
-            </div>
+            </Link>
           </div>
 
           <form onSubmit={handleSearchSubmit} className="search mx-4 hidden h-10 w-full max-w-146 items-center overflow-hidden rounded-full bg-white text-black dark:border dark:border-[#484646d0] dark:bg-[#121212] dark:text-white sm:flex lg:mx-8">
