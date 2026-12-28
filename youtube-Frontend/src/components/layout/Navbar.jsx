@@ -85,8 +85,8 @@ const Navbar = ({ showMenu = true }) => {
             >
               <Menu size={23} />
             </button>}
-            <Link to="/" className="h-9 w-20 sm:h-10 sm:w-24">
-              <img className="h-full w-full object-contain" src={youtubeHome} alt="YouTube home" />
+            <Link to="/" className="h-10 w-28 overflow-hidden sm:h-12 sm:w-36">
+              <img className="h-full w-full scale-[1.053] object-cover" src={youtubeHome} alt="myTube home" />
             </Link>
           </div>
 
