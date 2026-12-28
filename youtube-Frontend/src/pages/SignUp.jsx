@@ -44,22 +44,22 @@ const SignUp = () => {
         <div className="min-h-screen w-full flex items-center justify-center overflow-y-auto bg-[#090909] px-4 py-8 sm:px-6 lg:px-10"
             style={{
                 backgroundImage:
-                    "radial-gradient(circle at 15% 20%, rgba(62,166,255,0.10), transparent 28%), radial-gradient(circle at 85% 80%, rgba(62,166,255,0.06), transparent 26%)"
+                    "radial-gradient(circle at 15% 20%, rgba(255,255,255,0.10), transparent 28%), radial-gradient(circle at 85% 80%, rgba(255,255,255,0.06), transparent 26%)"
             }}>
 
-            <div className="signupDiv w-full max-w-5xl overflow-hidden rounded-3xl border border-white/[0.08] bg-[#121212] shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] lg:grid lg:grid-cols-[0.78fr_1.22fr]">
+            <div className="signupDiv w-full max-w-5xl overflow-hidden rounded-3xl border border-white/8 bg-[#121212] shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] lg:grid lg:grid-cols-[0.78fr_1.22fr]">
 
-                <aside className="relative hidden min-h-full flex-col justify-between overflow-hidden border-r border-white/[0.08] bg-gradient-to-br from-[#171717] via-[#111111] to-[#0d1c28] p-8 lg:flex">
-                    <div className="absolute -left-24 -top-24 h-64 w-64 rounded-full bg-[#3ea6ff]/10 blur-3xl" />
+                <aside className="relative hidden min-h-full flex-col justify-between overflow-hidden border-r border-white/8 bg-linear-to-br from-[#171717] via-[#111111] to-[#0f0f0f] p-8 lg:flex">
+                    <div className="absolute -left-24 -top-24 h-64 w-64 rounded-full bg-[#f1f1f1]/10 blur-3xl" />
                     <div className="relative z-10 flex items-center gap-3">
-                        <img className="h-12 w-12 rounded-xl border border-white/10 object-contain bg-white/[0.04] p-1" src={logo} alt="YouTube" />
-                        <span className="text-sm font-semibold tracking-wide text-white">YouTube Clone</span>
+                        <img className="h-12 w-12 rounded-xl border border-white/10 object-contain bg-white/4 p-1" src={logo} alt="YouTube" />
+                        <span className="font-[Manrope,Outfit,sans-serif] text-2xl leading-none font-extrabold tracking-tight text-white">mytube</span>
                     </div>
 
                     <div className="relative z-10 my-16">
-                        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.28em] text-[#65b8ff]">Join the community</p>
+                        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.28em] text-[#f1f1f1]">Join the community</p>
                         <h1 className="max-w-sm text-4xl font-bold leading-tight text-white">
-                            Create. Share. <span className="text-[#65b8ff]">Discover.</span>
+                            Create. Share. <span className="text-[#f1f1f1]">Discover.</span>
                         </h1>
                         <p className="mt-5 max-w-sm text-sm leading-6 text-[#aaaaaa]">
                             Create your channel and start sharing videos with your audience.
@@ -71,7 +71,7 @@ const SignUp = () => {
 
                 <main className="p-5 sm:p-8 lg:p-9">
                     <div className="mb-7 lg:hidden">
-                        <img className="mx-auto h-16 w-16 rounded-2xl border border-white/10 bg-white/[0.04] object-contain p-1" src={logo} alt="YouTube" />
+                        <img className="mx-auto h-16 w-16 rounded-2xl border border-white/10 bg-white/4 object-contain p-1" src={logo} alt="YouTube" />
                     </div>
 
                     <div className="mb-7">
@@ -92,7 +92,7 @@ const SignUp = () => {
                                         })}
                                         type="text"
                                         placeholder="Enter your full name"
-                                        className="h-12 w-full rounded-xl border border-white/[0.10] bg-[#181818] pl-11 pr-4 text-sm text-white placeholder:text-[#686868] focus:border-[#3ea6ff] focus:outline-none focus:ring-4 focus:ring-[#3ea6ff]/10 transition-all"
+                                        className="h-12 w-full rounded-xl border border-white/10 bg-[#181818] pl-11 pr-4 text-sm text-white placeholder:text-[#686868] focus:border-[#f1f1f1] focus:outline-none focus:ring-4 focus:ring-[#f1f1f1]/10 transition-all"
                                     />
                                 </div>
                                 {errors?.fullName && <span className="text-xs text-red-400">{errors?.fullName?.message}</span>}
@@ -109,7 +109,7 @@ const SignUp = () => {
                                         })}
                                         type="text"
                                         placeholder="Choose a username"
-                                        className="h-12 w-full rounded-xl border border-white/[0.10] bg-[#181818] pl-11 pr-4 text-sm text-white placeholder:text-[#686868] focus:border-[#3ea6ff] focus:outline-none focus:ring-4 focus:ring-[#3ea6ff]/10 transition-all"
+                                        className="h-12 w-full rounded-xl border border-white/10 bg-[#181818] pl-11 pr-4 text-sm text-white placeholder:text-[#686868] focus:border-[#f1f1f1] focus:outline-none focus:ring-4 focus:ring-[#f1f1f1]/10 transition-all"
                                     />
                                 </div>
                                 {errors?.username && <span className="text-xs text-red-400">{errors?.username?.message}</span>}
@@ -130,7 +130,7 @@ const SignUp = () => {
                                         })}
                                         type="email"
                                         placeholder="you@example.com"
-                                        className="h-12 w-full rounded-xl border border-white/[0.10] bg-[#181818] pl-11 pr-4 text-sm text-white placeholder:text-[#686868] focus:border-[#3ea6ff] focus:outline-none focus:ring-4 focus:ring-[#3ea6ff]/10 transition-all"
+                                        className="h-12 w-full rounded-xl border border-white/10 bg-[#181818] pl-11 pr-4 text-sm text-white placeholder:text-[#686868] focus:border-[#f1f1f1] focus:outline-none focus:ring-4 focus:ring-[#f1f1f1]/10 transition-all"
                                     />
                                 </div>
                                 {errors?.email && <span className="text-xs text-red-400">{errors?.email?.message}</span>}
@@ -151,7 +151,7 @@ const SignUp = () => {
                                         })}
                                         type={showPass ? "text" : "password"}
                                         placeholder="Create a password"
-                                        className="h-12 w-full rounded-xl border border-white/[0.10] bg-[#181818] pl-11 pr-12 text-sm text-white placeholder:text-[#686868] focus:border-[#3ea6ff] focus:outline-none focus:ring-4 focus:ring-[#3ea6ff]/10 transition-all"
+                                        className="h-12 w-full rounded-xl border border-white/10 bg-[#181818] pl-11 pr-12 text-sm text-white placeholder:text-[#686868] focus:border-[#f1f1f1] focus:outline-none focus:ring-4 focus:ring-[#f1f1f1]/10 transition-all"
                                     />
                                     <button
                                         type="button"
@@ -168,7 +168,7 @@ const SignUp = () => {
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="flex flex-col gap-2">
                                 <label htmlFor="avatar" className="flex items-center gap-2 text-sm font-medium text-[#d4d4d4]">
-                                    <ImagePlus className="h-4 w-4 text-[#65b8ff]" />
+                                    <ImagePlus className="h-4 w-4 text-[#f1f1f1]" />
                                     Avatar
                                 </label>
                                 <input
@@ -177,7 +177,7 @@ const SignUp = () => {
                                         required: "Avatar Image is required*",
                                         validate: files => files[0]?.type.startsWith("image/") || "Only images are allowed"
                                     })}
-                                    className="min-h-12 w-full cursor-pointer rounded-xl border border-dashed border-white/[0.16] bg-[#181818] p-2 text-xs text-[#888888] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#3ea6ff]/15 file:px-3 file:py-2 file:text-xs file:font-medium file:text-[#65b8ff] hover:border-[#3ea6ff]/60 focus:border-[#3ea6ff] focus:outline-none focus:ring-4 focus:ring-[#3ea6ff]/10 transition-all"
+                                    className="min-h-12 w-full cursor-pointer rounded-xl border border-dashed border-white/16 bg-[#181818] p-2 text-xs text-[#888888] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#f1f1f1]/15 file:px-3 file:py-2 file:text-xs file:font-medium file:text-[#f1f1f1] hover:border-[#f1f1f1]/60 focus:border-[#f1f1f1] focus:outline-none focus:ring-4 focus:ring-[#f1f1f1]/10 transition-all"
                                     type="file"
                                 />
                                 {errors?.avatar && <span className="text-xs text-red-400">{errors?.avatar?.message}</span>}
@@ -185,7 +185,7 @@ const SignUp = () => {
 
                             <div className="flex flex-col gap-2">
                                 <label htmlFor="coverImage" className="flex items-center gap-2 text-sm font-medium text-[#d4d4d4]">
-                                    <ImagePlus className="h-4 w-4 text-[#65b8ff]" />
+                                    <ImagePlus className="h-4 w-4 text-[#f1f1f1]" />
                                     Cover image
                                 </label>
                                 <input
@@ -194,7 +194,7 @@ const SignUp = () => {
                                         required: 'Cover Image is required',
                                         validate: files => files[0]?.type.startsWith("image/") || "Only images are allowed"
                                     })}
-                                    className="min-h-12 w-full cursor-pointer rounded-xl border border-dashed border-white/[0.16] bg-[#181818] p-2 text-xs text-[#888888] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#3ea6ff]/15 file:px-3 file:py-2 file:text-xs file:font-medium file:text-[#65b8ff] hover:border-[#3ea6ff]/60 focus:border-[#3ea6ff] focus:outline-none focus:ring-4 focus:ring-[#3ea6ff]/10 transition-all"
+                                    className="min-h-12 w-full cursor-pointer rounded-xl border border-dashed border-white/16 bg-[#181818] p-2 text-xs text-[#888888] file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-[#f1f1f1]/15 file:px-3 file:py-2 file:text-xs file:font-medium file:text-[#f1f1f1] hover:border-[#f1f1f1]/60 focus:border-[#f1f1f1] focus:outline-none focus:ring-4 focus:ring-[#f1f1f1]/10 transition-all"
                                     type="file"
                                 />
                                 {errors?.coverImage && <span className="text-xs text-red-400">{errors?.coverImage?.message}</span>}
@@ -203,7 +203,7 @@ const SignUp = () => {
 
                         <p className="text-center text-sm text-[#999999]">
                             Already have an account?{" "}
-                            <NavLink className="font-medium text-[#65b8ff] hover:text-[#91cbff] hover:underline transition-colors" to="/login">
+                            <NavLink className="font-medium text-[#f1f1f1] hover:text-[#ffffff] hover:underline transition-colors" to="/login">
                                 Login
                             </NavLink>
                         </p>
@@ -211,7 +211,7 @@ const SignUp = () => {
                         <button
                             disabled={isSubmitting}
                             type="submit"
-                            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0879da] px-4 text-sm font-semibold text-white shadow-[0_10px_30px_-12px_rgba(62,166,255,0.75)] hover:bg-[#1689e8] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200">
+                            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#f1f1f1] px-4 text-sm font-semibold text-[#0f0f0f] hover:bg-white active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 transition-all duration-200">
                             {isSubmitting ? (
                                 <span className="flex items-center gap-2">
                                     Registering...
