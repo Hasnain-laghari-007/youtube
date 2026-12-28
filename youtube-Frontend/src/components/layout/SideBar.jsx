@@ -1,4 +1,4 @@
-import { House, Play, TvMinimalPlay, History } from 'lucide-react';
+import { House, History } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import Logout from '../common/Logout.jsx';
 import { useAuthStore } from '../../store/useAuthStore.js';
@@ -6,8 +6,6 @@ import defaultAvatar from '../../assets/avatar.png';
 
 const sideBarItems = [
   { id: 1, name: "Home", icon: <House />, path: "/" },
-  { id: 2, name: "Shorts", icon: <Play />, path: null },
-  { id: 3, name: "Subscriptions", icon: <TvMinimalPlay />, path: null },
   { id: 5, name: "History", icon: <History />, path: "/history" },
 ];
 
@@ -26,23 +24,16 @@ const SideBar = () => {
     <ul className="sideBar h-full hidden sm:inline-block pl-1 pr-5 pt-4">
       {items.map((item) => (
         <li key={item.id}>
-          {item.path ? (
-            <NavLink
-              to={item.path}
-              end
-              className={({ isActive }) =>
-                `${itemClass} ${isActive ? "bg-[#272727]" : ""}`
-              }
-            >
-              <span>{item.icon}</span>
-              <span className="text-[10px]">{item.name}</span>
-            </NavLink>
-          ) : (
-            <div className={itemClass}>
-              <span>{item.icon}</span>
-              <span className="text-[10px]">{item.name}</span>
-            </div>
-          )}
+          <NavLink
+            to={item.path}
+            end
+            className={({ isActive }) =>
+              `${itemClass} ${isActive ? "bg-[#272727]" : ""}`
+            }
+          >
+            <span>{item.icon}</span>
+            <span className="text-[10px]">{item.name}</span>
+          </NavLink>
         </li>
       ))}
       {

@@ -1,4 +1,4 @@
-import { House, Play, Bell, History, Menu, Clock, ThumbsUp, ArrowDownToLine } from "lucide-react"
+import { History, Menu } from "lucide-react"
 import { useContext } from "react"
 import { sideBarContext } from "../../context/SideBarContext.jsx"
 import logoImg from "../../assets/youtube-logo-icon.jpg"
@@ -10,18 +10,6 @@ const OverlaySideBar = () => {
     let { isOpen, setIsOpen } = useContext(sideBarContext)
     const user = useAuthStore(s => s.user)
     const items = [
-        {
-            icon: <House />,
-            Name: "Home"
-        },
-        {
-            icon: <Play />,
-            Name: "Shorts"
-        },
-        {
-            icon: <Bell />,
-            Name: "Subscriptions"
-        },
         ...(user ? [{
             icon: <img src={user.avatar || defaultAvatar} alt="" className="size-6 shrink-0 rounded-full object-cover" />,
             Name: "Your channel",
@@ -32,26 +20,6 @@ const OverlaySideBar = () => {
             Name: "History",
             path: "/history"
         },
-        {
-            icon: <Menu />,
-            Name: "Playlists"
-        },
-        {
-            icon: <Clock />,
-            Name: "Watch later"
-        },
-        {
-            icon: <ThumbsUp />,
-            Name: "Liked videos"
-        },
-        {
-            icon: <Play />,
-            Name: "Your videos"
-        },
-        {
-            icon: <ArrowDownToLine />,
-            Name: "Downloads"
-        }
     ]
 
     return (
@@ -76,21 +44,14 @@ const OverlaySideBar = () => {
                     {
                         items.map((item, idx) => (
                             <li key={idx}>
-                                {item.path ? (
-                                    <Link
-                                        to={item.path}
-                                        onClick={() => setIsOpen(false)}
-                                        className="flex w-full gap-x-5 rounded-lg p-2 text-[15px] duration-150 hover:bg-[#3D3D3D] focus-visible:outline focus-visible:outline-white"
-                                    >
-                                        {item.icon}
-                                        <span>{item.Name}</span>
-                                    </Link>
-                                ) : (
-                                    <div className="flex w-full gap-x-5 rounded-lg p-2 text-[15px] duration-150 hover:bg-[#3D3D3D]">
-                                        {item.icon}
-                                        <span>{item.Name}</span>
-                                    </div>
-                                )}
+                                <Link
+                                    to={item.path}
+                                    onClick={() => setIsOpen(false)}
+                                    className="flex w-full gap-x-5 rounded-lg p-2 text-[15px] duration-150 hover:bg-[#3D3D3D] focus-visible:outline focus-visible:outline-white"
+                                >
+                                    {item.icon}
+                                    <span>{item.Name}</span>
+                                </Link>
                             </li>
                         ))
                     }
