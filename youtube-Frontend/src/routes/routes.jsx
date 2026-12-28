@@ -98,7 +98,7 @@ const router = createBrowserRouter([
                                 return null
                             } catch (error) {
                                 if (error.response?.status === 401) {
-                                    return redirect("/login")
+                                    return redirect("/login?required=1")
                                 }
                                 toast.error(error.response?.data?.message || "Something went wrong!")
                                 return null
@@ -115,7 +115,7 @@ const router = createBrowserRouter([
                                 return { currentUser: Data.data?.data, userVideos: Videos.data.data }
                             } catch (error) {
                                 if (error.response?.status === 401) {
-                                    return redirect("/login")
+                                    return redirect("/login?required=1")
                                 }
                                 toast.error(error.response?.data?.message || "Something went wrong!");
                                 return { currentUser: null, userVideos: [] };
